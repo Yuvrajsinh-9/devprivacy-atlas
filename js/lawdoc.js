@@ -340,7 +340,7 @@
     const j = A.byId[arg.jid];
     const l = j && findLaw(j, arg.slug);
     if (!l) return;
-    document.title = `${l.short} · Law file · Privacy Law Atlas`;
+    document.title = `${l.short} · Law file · DevPrivacy Atlas`;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Scroll reveal

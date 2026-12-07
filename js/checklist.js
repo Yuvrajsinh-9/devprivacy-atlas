@@ -304,7 +304,7 @@
   }
 
   view.checklist.after = function () {
-    document.title = "Checklist · Privacy Law Atlas";
+    document.title = "Checklist · DevPrivacy Atlas";
     save();
     const form = $("#ckForm");
     const changed = () => { save(); syncForm(); draw(); };
@@ -503,7 +503,7 @@
 
   function toMarkdown() {
     const { m, rows } = items();
-    const L = [`# Privacy checklist`, ``, `${scopeText(m)}`, ``, `Generated ${TODAY} from Privacy Law Atlas. General information, not legal advice.`, ``];
+    const L = [`# Privacy checklist`, ``, `${scopeText(m)}`, ``, `Generated ${TODAY} from DevPrivacy Atlas. General information, not legal advice.`, ``];
     m.sits.forEach(s => {
       L.push(`## ${s.label}`, "");
       let last = "";

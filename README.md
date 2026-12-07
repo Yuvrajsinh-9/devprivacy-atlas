@@ -1,4 +1,4 @@
-# Privacy Law Atlas
+# DevPrivacy Atlas
 
 A website that explains data protection law country by country **for software, IT and corporate teams**. You pick a country and see its laws, regulators, deadlines and rules, each paired with what developers, cloud, data, security and internal IT teams have to build. Every claim links to an **official source**, shows a **source tier** (how authoritative the source is), and has a **last-verified / next-review** date.
 

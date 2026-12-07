@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "redirects": [
+    {
+      "source": "/Privacy-Law-Atlas-Architecture-Review.pdf",
+      "destination": "/DevPrivacy-Atlas-Architecture-Review.pdf",
+      "permanent": true
+    }
+  ]
 }

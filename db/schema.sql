@@ -1,4 +1,4 @@
--- Privacy Law Atlas — production schema (PostgreSQL 15+ with pgvector)
+-- DevPrivacy Atlas — production schema (PostgreSQL 15+ with pgvector)
 -- Mirrors the normalized model used by the static seed build (js/data/*.js).
 -- Every published claim points to a source; every change is versioned and audited.
 

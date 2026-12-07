@@ -1,5 +1,5 @@
 /*
- * Privacy Law Atlas — UI (hash-routed, no build step).
+ * DevPrivacy Atlas — UI (hash-routed, no build step).
  * Views: explorer (countries + law files) · country profile · law file (js/lawdoc.js) · compare · compliance starter · checklist (js/checklist.js) · regulators · change feed · method
  * Audience: software, IT and corporate teams — labels and guidance are framed around what systems must do.
  */
@@ -379,7 +379,7 @@
   };
   view.country.after = function (id) {
     const j = A.byId[id]; if (!j) return;
-    document.title = `${jname(j)} · Privacy Law Atlas`;
+    document.title = `${jname(j)} · DevPrivacy Atlas`;
     const b = $("#dlJ"); if (b) b.onclick = () => download(`${j.id.toLowerCase()}-privacy-law.json`, JSON.stringify(j, null, 2));
   };
 
@@ -667,7 +667,7 @@
         <div class="btn-row"><button class="btn primary" id="dlAll">Download dataset (JSON)</button><button class="btn" id="dlSrc">Source registry (CSV)</button></div></div></section>`;
   };
   view.method.after = function () {
-    $("#dlAll").onclick = () => download("privacy-law-atlas.json", JSON.stringify(A.dataset(), null, 2));
+    $("#dlAll").onclick = () => download("devprivacy-atlas.json", JSON.stringify(A.dataset(), null, 2));
     $("#dlSrc").onclick = () => {
       const e = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
       download("sources.csv", [["id", "tier", "publisher", "title", "url", "retrieved", "sha256"].join(","), ...Object.values(A.SOURCES).map(s => [s.id, s.tier, s.publisher, s.title, s.url, s.retrieved, s.sha256].map(e).join(","))].join("\n"), "text/csv");
@@ -685,7 +685,7 @@
     else if (parts[0] === "j" && parts[1]) { name = "country"; arg = decodeURIComponent(parts[1]); }
     else if (["compare", "starter", "regulators", "changes", "method"].includes(parts[0]) || (parts[0] === "checklist" && view.checklist)) name = parts[0];
     else if (parts[0] === "law" && parts[1] && view.law) { name = "law"; arg = { jid: decodeURIComponent(parts[1]), slug: decodeURIComponent(parts[2] || "0") }; }
-    document.title = { explorer: "Privacy Law Atlas · for IT & software teams", compare: "Compare · Privacy Law Atlas", starter: "Compliance starter · Privacy Law Atlas", checklist: "Checklist · Privacy Law Atlas", regulators: "Regulators · Privacy Law Atlas", changes: "Change feed · Privacy Law Atlas", method: "Methodology · Privacy Law Atlas" }[name] || "Privacy Law Atlas";
+    document.title = { explorer: "DevPrivacy Atlas · for IT & software teams", compare: "Compare · DevPrivacy Atlas", starter: "Compliance starter · DevPrivacy Atlas", checklist: "Checklist · DevPrivacy Atlas", regulators: "Regulators · DevPrivacy Atlas", changes: "Change feed · DevPrivacy Atlas", method: "Methodology · DevPrivacy Atlas" }[name] || "DevPrivacy Atlas";
     if (render._view && view[render._view].cleanup) view[render._view].cleanup();
     render._view = name;
     $("#app").innerHTML = view[name](arg);

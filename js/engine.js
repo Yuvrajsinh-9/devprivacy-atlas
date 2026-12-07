@@ -166,6 +166,6 @@
 
   /** Whole-dataset export (the "API" for this static build). */
   A.dataset = function () {
-    return { schema: "privacy-law-atlas/v1", generatedAt: new Date().toISOString(), tiers: A.TIERS, sources: A.SOURCES, topics: A.TOPICS.map(({ when, ...t }) => t), jurisdictions: A.J };
+    return { schema: "devprivacy-atlas/v1", generatedAt: new Date().toISOString(), tiers: A.TIERS, sources: A.SOURCES, topics: A.TOPICS.map(({ when, ...t }) => t), jurisdictions: A.J };
   };
 })();
