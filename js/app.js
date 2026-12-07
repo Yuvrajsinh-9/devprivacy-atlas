@@ -1,6 +1,6 @@
 /*
  * Privacy Law Atlas — UI (hash-routed, no build step).
- * Views: explorer (countries + law files) · country profile · law file (js/lawdoc.js) · compare · compliance starter · regulators · change feed · method
+ * Views: explorer (countries + law files) · country profile · law file (js/lawdoc.js) · compare · compliance starter · checklist (js/checklist.js) · regulators · change feed · method
  * Audience: software, IT and corporate teams — labels and guidance are framed around what systems must do.
  */
 (function () {
@@ -99,7 +99,7 @@
         <div class="eyebrow">Privacy law for software, IT &amp; corporate teams</div>
         <h1>Privacy law, translated into engineering work.</h1>
         <p class="lead">Laws, privacy documents, regulators and deadlines for ${A.J.length} jurisdictions, mapped to what developers, cloud, data, security and internal IT teams have to build. Every requirement links to its official source, shows its source tier, and carries a review date.</p>
-        <div class="btn-row"><a class="btn primary" href="#/starter">Check which laws reach your product →</a><a class="btn" href="#/?list=laws">Browse law files</a><a class="btn" href="#/compare">Compare jurisdictions</a></div>
+        <div class="btn-row"><a class="btn primary" href="#/starter">Check which laws reach your product →</a><a class="btn" href="#/checklist">Build a task checklist</a><a class="btn" href="#/?list=laws">Browse law files</a><a class="btn" href="#/compare">Compare jurisdictions</a></div>
       </div>
       <div class="stats">
         <div class="stat"><div class="n">${A.J.length}</div><div class="l">Jurisdictions (incl. 5 US states)</div></div>
@@ -306,7 +306,7 @@
         <div class="row"><span class="k">Next review due</span><span class="v">${fmtDate(j.review.nextDue)}</span></div>
         <div class="row"><span class="k">Sources (${srcs.length})</span><span class="v">${tierCount.map((n, i) => n ? `T${i + 1}·${n}` : "").filter(Boolean).join("  ")}</span></div>
         <div class="tierbar">${tierCount.map((n, i) => n ? `<span class="tier-${i + 1}" style="flex:${n}"></span>` : "").join("")}</div>
-        <div class="btn-row no-print" style="margin-top:10px">${A.lawHref ? `<a class="btn sm primary" href="${A.lawHref(j, j.laws[0])}">Open ${esc(j.laws[0].short)} file →</a>` : ""}<button class="btn sm" id="dlJ">Export JSON</button><button class="btn sm" onclick="window.print()">Print brief</button><a class="btn sm" href="#/compare?ids=${j.id}${j.id === "EU" ? ",UK" : ",EU"}">Compare</a></div>
+        <div class="btn-row no-print" style="margin-top:10px">${A.lawHref ? `<a class="btn sm primary" href="${A.lawHref(j, j.laws[0])}">Open ${esc(j.laws[0].short)} file →</a>` : ""}<button class="btn sm" id="dlJ">Export JSON</button><button class="btn sm" onclick="window.print()">Print brief</button><a class="btn sm" href="#/compare?ids=${j.id}${j.id === "EU" ? ",UK" : ",EU"}">Compare</a>${A.checklistHref ? `<a class="btn sm" href="${A.checklistHref({ j: [j.id] })}">Task checklist</a>` : ""}</div>
       </aside>
     </div>
 
@@ -399,7 +399,7 @@
 
     return `
     <div class="section-head"><div><div class="eyebrow">Comparison tool</div><h1>Compare jurisdictions</h1><p class="ink2">Pick 2–5 markets your product serves and see what your systems must do in each. Every cell carries its citation.</p></div>
-      <div class="btn-row no-print"><div class="seg" id="mode"><button aria-pressed="${!detailed}" data-d="0">Summary</button><button aria-pressed="${detailed}" data-d="1">Detailed</button></div><button class="btn sm" id="dlCmp">Export CSV</button></div></div>
+      <div class="btn-row no-print"><div class="seg" id="mode"><button aria-pressed="${!detailed}" data-d="0">Summary</button><button aria-pressed="${detailed}" data-d="1">Detailed</button></div><button class="btn sm" id="dlCmp">Export CSV</button>${A.checklistHref && js.length ? `<a class="btn sm" href="${A.checklistHref({ j: ids })}">Task checklist for these</a>` : ""}</div></div>
     <details class="card pad no-print" ${js.length < 2 ? "open" : ""}><summary style="cursor:pointer;font-weight:600">Choose jurisdictions (${js.length}/5 selected)</summary><div id="cmpPick" style="margin-top:10px">${picker}</div></details>
     ${js.length < 2 ? `<div class="empty card section"><div class="big">⚖️</div>Select at least two jurisdictions to compare.</div>` : `
     <div class="table-wrap section"><table class="cmp">
@@ -435,6 +435,15 @@
   const DEFAULT_INPUT = { established: [], markets: [], business: "saas", role: "controller", data: [], monitors: false, transfers: false, us: { volume: 0, revenueOver: false, sale: "none", smallBusiness: false } };
   const EXAMPLE = { established: ["IN"], markets: ["IN", "UK", "DE"], business: "saas", role: "controller", data: ["contact", "purchase"], monitors: true, transfers: true, us: DEFAULT_INPUT.us };
   let sInput = store.get("starter", null) || JSON.parse(JSON.stringify(DEFAULT_INPUT));
+  /** Starter answers → the matching choices on the Checklist page. */
+  const toChecklist = (i) => ({
+    s: ["launch", ...(i.monitors ? ["tracking"] : []), ...(i.business === "employer" ? ["hr"] : [])],
+    j: [...new Set([...i.established, ...i.markets])],
+    d: [...(i.data.includes("children") || i.business === "edtech" ? ["children"] : []),
+      ...(i.data.some(x => A.SENSITIVE.includes(x) && x !== "children") ? ["sensitive"] : []),
+      ...(i.transfers ? ["abroad"] : []),
+      ...(i.data.includes("employee") ? ["employee"] : [])]
+  });
 
   view.starter = function () {
     const jpick = (field) => REGIONS.map(rg => `<div class="pickgroup"><div class="rg">${esc(rg)}</div><div class="pick" data-field="${field}">${A.J.filter(j => j.region === rg && j.id !== "US").map(j => `<button data-id="${j.id}" aria-pressed="${sInput[field].includes(j.id)}">${j.flag} ${esc(j.id.startsWith("US-") ? j.name : j.name)}</button>`).join("")}</div></div>`).join("");
@@ -516,7 +525,7 @@
       <div class="print-only"><h1>Compliance starter brief</h1><p>${esc(scen)}</p><p>Generated ${fmtDate(TODAY)}.</p></div>
       <div class="callout info">${icon.info}<div><strong>Based on the cited official sources, these requirements generally apply.</strong> This is general legal information, not legal advice, and never a statement that you are “compliant”. Consult a qualified local lawyer before relying on it.</div></div>
       <div class="section-head section" style="margin-top:20px"><h2 style="margin:0">Applicable laws (${res.live.length})</h2>
-        <div class="btn-row no-print"><button class="btn sm" id="dlRes">JSON</button><button class="btn sm" id="dlCsv">Checklist CSV</button><button class="btn sm" onclick="window.print()">Print brief</button></div></div>
+        <div class="btn-row no-print">${A.checklistHref ? `<a class="btn sm primary" id="toCk" href="${A.checklistHref(toChecklist(sInput))}">Turn into a task checklist →</a>` : ""}<button class="btn sm" id="dlRes">JSON</button><button class="btn sm" id="dlCsv">Checklist CSV</button><button class="btn sm" onclick="window.print()">Print brief</button></div></div>
       <div class="grid">${res.results.map(r => {
         const [lbl, tone, hint] = ST[r.status] || ["—", "muted", ""];
         return `<div class="card result-card"><div class="rh"><div class="nm">${r.j.flag} <a href="#/j/${r.j.id}" style="color:inherit;text-decoration:none">${esc(jname(r.j))}</a></div><span class="chip tone-${tone}">${lbl}</span></div>
@@ -674,9 +683,9 @@
     let name = "explorer", arg = q;
     if (parts[0] === "laws") { history.replaceState(null, "", "#/?list=laws"); arg = new URLSearchParams("list=laws"); }
     else if (parts[0] === "j" && parts[1]) { name = "country"; arg = decodeURIComponent(parts[1]); }
-    else if (["compare", "starter", "regulators", "changes", "method"].includes(parts[0])) name = parts[0];
+    else if (["compare", "starter", "regulators", "changes", "method"].includes(parts[0]) || (parts[0] === "checklist" && view.checklist)) name = parts[0];
     else if (parts[0] === "law" && parts[1] && view.law) { name = "law"; arg = { jid: decodeURIComponent(parts[1]), slug: decodeURIComponent(parts[2] || "0") }; }
-    document.title = { explorer: "Privacy Law Atlas · for IT & software teams", compare: "Compare · Privacy Law Atlas", starter: "Compliance starter · Privacy Law Atlas", regulators: "Regulators · Privacy Law Atlas", changes: "Change feed · Privacy Law Atlas", method: "Methodology · Privacy Law Atlas" }[name] || "Privacy Law Atlas";
+    document.title = { explorer: "Privacy Law Atlas · for IT & software teams", compare: "Compare · Privacy Law Atlas", starter: "Compliance starter · Privacy Law Atlas", checklist: "Checklist · Privacy Law Atlas", regulators: "Regulators · Privacy Law Atlas", changes: "Change feed · Privacy Law Atlas", method: "Methodology · Privacy Law Atlas" }[name] || "Privacy Law Atlas";
     if (render._view && view[render._view].cleanup) view[render._view].cleanup();
     render._view = name;
     $("#app").innerHTML = view[name](arg);
