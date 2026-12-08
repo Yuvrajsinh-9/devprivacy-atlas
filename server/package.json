@@ -1,0 +1,17 @@
+{
+  "name": "devprivacy-atlas-server",
+  "private": true,
+  "description": "Node.js API serving the DevPrivacy Atlas knowledge base",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch-path=src --watch-path=data src/index.js",
+    "kb:build": "node scripts/build-kb.mjs",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  }
+}

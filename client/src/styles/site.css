@@ -92,14 +92,19 @@ nav.main a { text-decoration: none; color: var(--ink-2); padding: 7px 8px; borde
 nav.main a:hover { background: var(--surface-2); color: var(--ink); }
 nav.main a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .search { position: relative; width: 220px; }
-/* Mid widths: keep every main link visible on one header row */
-@media (min-width: 961px) and (max-width: 1240px) {
+/* Desktop widths: keep all eight main links visible on one header row */
+@media (min-width: 961px) {
   header.site .wrap { gap: 14px; }
   .search { width: 180px; }
   nav.main a { padding: 7px 7px; }
 }
-@media (min-width: 961px) and (max-width: 1160px) {
+@media (min-width: 961px) and (max-width: 1199px) {
   .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (min-width: 961px) and (max-width: 1060px) {
+  header.site .wrap { gap: 12px; }
+  .search { width: 150px; }
+  nav.main a { padding: 7px 5px; }
 }
 .search input { width: 100%; height: 36px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); padding: 0 12px 0 32px; font-size: 14px; }
 .search svg { position: absolute; left: 10px; top: 10px; color: var(--ink-3); }

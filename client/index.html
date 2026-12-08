@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevPrivacy Atlas</title>
+  <meta name="description" content="Privacy and data protection law for software, IT and corporate teams: laws, regulators, privacy rules and compliance duties, with official sources and review dates.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='8'%20fill='%231f4fd6'/%3E%3Cg%20fill='none'%20stroke='%23ffffff'%20stroke-width='1.5'%20stroke-linecap='round'%3E%3Ccircle%20cx='16'%20cy='16'%20r='11.25'/%3E%3Cellipse%20cx='16'%20cy='16'%20rx='5'%20ry='11.25'%20stroke-opacity='.6'/%3E%3Cpath%20d='M5.6%2011.5h20.8M5.6%2020.5h20.8'%20stroke-opacity='.6'/%3E%3C/g%3E%3Cpath%20d='M16%208.6l6.2%202.3v4.6c0%204-2.7%206.7-6.2%208-3.5-1.3-6.2-4-6.2-8v-4.6z'%20fill='%23ffffff'%20stroke='%231f4fd6'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3Ctext%20x='16'%20y='19.6'%20text-anchor='middle'%20font-family='Georgia%2Cserif'%20font-weight='700'%20font-size='10'%20fill='%231f4fd6'%3E%C2%A7%3C/text%3E%3C/svg%3E">
+  <script>
+    // Apply the saved theme before first paint (same storage key as before: pla:theme).
+    try { var t = JSON.parse(localStorage.getItem("pla:theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript><p style="padding:24px;font-family:sans-serif">DevPrivacy Atlas needs JavaScript to run.</p></noscript>
+  <!-- Globe libraries, loaded as before; the globe falls back to a tile grid if they can't load. -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

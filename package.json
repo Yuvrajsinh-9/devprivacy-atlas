@@ -1,0 +1,23 @@
+{
+  "name": "devprivacy-atlas",
+  "private": true,
+  "description": "DevPrivacy Atlas: privacy and compliance knowledge for software, IT and corporate teams (React + Node.js)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "server",
+    "client",
+    "tests"
+  ],
+  "scripts": {
+    "kb:build": "npm run kb:build --workspace server",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run kb:build && npm run build --workspace client",
+    "start": "npm start --workspace server",
+    "test": "npm test --workspace server && npm run build --workspace client && npm test --workspace tests",
+    "test:api": "npm test --workspace server",
+    "test:site": "npm test --workspace tests"
+  }
+}

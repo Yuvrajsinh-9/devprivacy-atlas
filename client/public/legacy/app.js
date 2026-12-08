@@ -1,5 +1,5 @@
 /*
- * DevPrivacy Atlas — UI (hash-routed, no build step).
+ * DevPrivacy Atlas — page views, mounted by the React app (client/src/components/LegacyView.jsx).
  * Views: explorer (countries + law files) · country profile · law file (js/lawdoc.js) · compare · compliance starter · checklist (js/checklist.js) · regulators · change feed · method
  * Audience: software, IT and corporate teams — labels and guidance are framed around what systems must do.
  */
@@ -663,7 +663,7 @@
         <div class="card pad"><h3>Guardrails</h3><p class="small ink2">No definitive legal advice, no jurisdiction-specific legal opinions, no automated “you are compliant” claims. Show freshness and source tier everywhere.</p></div>
       </div></section>
 
-      <section class="section"><h2>Open data & API</h2><div class="card pad"><p class="ink2">This static build exposes the full dataset as JSON (the same shape the production API will serve at <span class="mono">/api/v1/jurisdictions</span>).</p>
+      <section class="section"><h2>Open data & API</h2><div class="card pad"><p class="ink2">The Node API serves the knowledge base as JSON: <span class="mono">/api/v1/entries</span> (list, search, filter by <span class="mono">category</span>, <span class="mono">jurisdiction</span>, <span class="mono">type</span>, <span class="mono">q</span>), <span class="mono">/api/v1/entries/:id</span>, <span class="mono">/api/v1/jurisdictions</span> and <span class="mono">/api/v1/flags</span>. Browse it in the <a href="#/library">Library</a>, or download everything below.</p>
         <div class="btn-row"><button class="btn primary" id="dlAll">Download dataset (JSON)</button><button class="btn" id="dlSrc">Source registry (CSV)</button></div></div></section>`;
   };
   view.method.after = function () {
@@ -674,71 +674,9 @@
     };
   };
 
-  /* ───────── router ───────── */
-  function render() {
-    const raw = location.hash.replace(/^#/, "") || "/";
-    const [path, qs] = raw.split("?");
-    const q = new URLSearchParams(qs || "");
-    const parts = path.split("/").filter(Boolean);
-    let name = "explorer", arg = q;
-    if (parts[0] === "laws") { history.replaceState(null, "", "#/?list=laws"); arg = new URLSearchParams("list=laws"); }
-    else if (parts[0] === "j" && parts[1]) { name = "country"; arg = decodeURIComponent(parts[1]); }
-    else if (["compare", "starter", "regulators", "changes", "method"].includes(parts[0]) || (parts[0] === "checklist" && view.checklist)) name = parts[0];
-    else if (parts[0] === "law" && parts[1] && view.law) { name = "law"; arg = { jid: decodeURIComponent(parts[1]), slug: decodeURIComponent(parts[2] || "0") }; }
-    document.title = { explorer: "DevPrivacy Atlas · for IT & software teams", compare: "Compare · DevPrivacy Atlas", starter: "Compliance starter · DevPrivacy Atlas", checklist: "Checklist · DevPrivacy Atlas", regulators: "Regulators · DevPrivacy Atlas", changes: "Change feed · DevPrivacy Atlas", method: "Methodology · DevPrivacy Atlas" }[name] || "DevPrivacy Atlas";
-    if (render._view && view[render._view].cleanup) view[render._view].cleanup();
-    render._view = name;
-    $("#app").innerHTML = view[name](arg);
-    view[name].after && view[name].after(arg);
-    $$("nav.main a").forEach(a => a.classList.toggle("active", a.dataset.nav === (name === "country" || name === "law" ? "explorer" : name)));
-    if (render._last !== path) window.scrollTo(0, 0);
-    render._last = path;
-  }
-
-  /* ───────── search ───────── */
-  function initSearch() {
-    const inp = $("#q"), box = $("#qres");
-    const idx = [];
-    A.J.forEach(j => {
-      idx.push({ kind: "Jurisdiction", label: `${j.flag} ${jname(j)}`, hay: `${j.name} ${j.iso} ${j.region}`, href: `#/j/${j.id}` });
-      j.laws.forEach(l => idx.push({ kind: "Law · " + j.name, label: `${l.short} — ${l.title}`, hay: `${l.short} ${l.title} ${l.number}`, href: A.lawHref ? A.lawHref(j, l) : `#/j/${j.id}` }));
-      j.regulators.forEach(r => idx.push({ kind: "Regulator · " + j.name, label: r.name, hay: r.name, href: `#/j/${j.id}` }));
-    });
-    let hl = -1, hits = [];
-    const close = () => { box.classList.remove("open"); hl = -1; };
-    const draw = () => {
-      const t = inp.value.trim().toLowerCase();
-      if (!t) return close();
-      hits = idx.filter(x => x.hay.toLowerCase().includes(t) || x.label.toLowerCase().includes(t)).slice(0, 12);
-      box.innerHTML = hits.length ? hits.map((x, i) => `<a href="${x.href}" class="${i === hl ? "hl" : ""}"><div class="kind">${esc(x.kind)}</div>${esc(x.label)}</a>`).join("") : `<a><span class="muted">No matches</span></a>`;
-      box.classList.add("open");
-    };
-    inp.addEventListener("input", () => { hl = -1; draw(); });
-    inp.addEventListener("keydown", e => {
-      if (e.key === "ArrowDown") { hl = Math.min(hl + 1, hits.length - 1); draw(); e.preventDefault(); }
-      else if (e.key === "ArrowUp") { hl = Math.max(hl - 1, 0); draw(); e.preventDefault(); }
-      else if (e.key === "Enter") { const h = hits[hl < 0 ? 0 : hl]; if (h) { location.hash = h.href; inp.value = ""; close(); inp.blur(); } }
-      else if (e.key === "Escape") { close(); inp.blur(); }
-    });
-    box.addEventListener("click", () => { inp.value = ""; close(); });
-    document.addEventListener("click", e => { if (!e.target.closest(".search")) close(); });
-    document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") { e.preventDefault(); inp.focus(); } });
-  }
-
-  /* ───────── theme ───────── */
-  function initTheme() {
-    const saved = store.get("theme", null);
-    if (saved) document.documentElement.dataset.theme = saved;
-    $("#theme").onclick = () => {
-      const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-      const next = dark ? "light" : "dark";
-      document.documentElement.dataset.theme = next; store.set("theme", next);
-    };
-  }
-
-  window.addEventListener("hashchange", render);
-  document.addEventListener("DOMContentLoaded", () => {
-    initTheme(); initSearch(); render();
-    $("#ver").textContent = `${A.J.length} jurisdictions · ${Object.keys(A.SOURCES).length} sources · dataset built ${fmtDate("2026-12-04")}`;
-  });
+  /* ───────── host hooks ─────────
+   * The React app (client/src) now owns routing, the header search, the theme toggle and the
+   * footer. It mounts these views through LegacyView, which sets A.host.rerender so a view can
+   * redraw itself (compare mode switch, starter example/reset), exactly as the old router did. */
+  function render() { if (A.host && A.host.rerender) A.host.rerender(); }
 })();

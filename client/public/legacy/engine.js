@@ -164,7 +164,7 @@
     return lines.join("\n");
   };
 
-  /** Whole-dataset export (the "API" for this static build). */
+  /** Whole-dataset export (download button on the Method page). */
   A.dataset = function () {
     return { schema: "devprivacy-atlas/v1", generatedAt: new Date().toISOString(), tiers: A.TIERS, sources: A.SOURCES, topics: A.TOPICS.map(({ when, ...t }) => t), jurisdictions: A.J };
   };

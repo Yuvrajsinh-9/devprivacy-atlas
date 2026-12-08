@@ -5,20 +5,68 @@ A website that explains data protection law country by country **for software, I
 > General information, not legal advice. All 22 seed records are **AI-assisted drafts** and are labelled *Draft · pending review*. A legal researcher must check each one against the primary law before it can be marked *Verified*.
 
 ### Source-check pass (4 Dec 2026)
-46 facts flagged as uncertain (recent dates, amendments, penalties) were checked against official sources by automated research: **25 confirmed, 18 corrected, 3 still open**. Results are in `js/data/verification.js` and show as a *Verification log* on each country page. The 3 open items are: whether India's Data Protection Board members have been appointed, whether Australia's Children's Online Privacy Code was registered by 10 Dec 2026, and whether the UAE has issued its PDPL Executive Regulations. This is not a legal review.
+46 facts flagged as uncertain (recent dates, amendments, penalties) were checked against official sources by automated research: **25 confirmed, 18 corrected, 3 still open**. Results are in `knowledge-base/draft/verification.js` and show as a *Verification log* on each country page. The 3 open items are: whether India's Data Protection Board members have been appointed, whether Australia's Children's Online Privacy Code was registered by 10 Dec 2026, and whether the UAE has issued its PDPL Executive Regulations. This is not a legal review.
 
 ## Run it
 
-Open `index.html` in a browser. There is no build step and no server is needed. The globe loads d3, topojson-client and Natural Earth borders from the jsDelivr CDN, so it needs an internet connection. Offline, the explorer falls back to the tile grid. To run it as a local site instead:
+React front end (`client/`) + Node.js API (`server/`). Needs **Node.js 22 or newer**.
 
 ```bash
-python3 -m http.server 8765
+npm install            # installs all three workspaces: server, client, tests
+npm run kb:build       # draft knowledge base → server/data/*.json + docs/content-flags.md
+npm run dev            # API on :3001 and the React dev server on :5173 (proxies /api)
 ```
+
+Open http://localhost:5173. For a production-style run, build the React app and let the API serve it:
+
+```bash
+npm run build          # kb:build + vite build → client/dist
+npm start              # http://127.0.0.1:3001 serves the site and /api/v1
+```
+
+Settings are optional; copy `.env.example` to `.env` to change them (`PORT`, `HOST`, `KB_DATA_DIR`, `CLIENT_DIST`, `VITE_API_PROXY`). The globe loads d3, topojson-client and Natural Earth borders from the jsDelivr CDN, so it needs an internet connection; offline, the explorer falls back to the tile grid.
+
+## API
+
+All responses are JSON. Base path `/api/v1`.
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /health` | status, dataset date, entry / jurisdiction / source counts |
+| `GET /categories` | the four categories (Laws, Regulators, Data Privacy, Compliance) with counts |
+| `GET /entries` | list, search and filter: `category`, `jurisdiction` (e.g. `IN`, `US-CA`), `type`, `q`, `flagged=1`, `page`, `limit` (≤200). Includes facet counts per category, type and region |
+| `GET /entries/:id` | one entry with all obligations and citations, plus related entries. `?jurisdiction=UK` narrows a topic reference to one country |
+| `GET /search?q=` | quick search across every category (≤50 results) |
+| `GET /jurisdictions` | the 22 jurisdictions with law and regulator counts |
+| `GET /jurisdictions/:id` | one jurisdiction record and its library entries |
+| `GET /flags` | content flags raised while building the knowledge base (`severity`, `code` filters) |
+| `GET /dataset` | the full dataset the explorer, starter, checklist, compare and law-file pages use |
+
+Bad parameters return `400`, unknown ids and routes `404`, always as `{ error, message }`.
+
+## Knowledge base
+
+The draft knowledge base lives in `knowledge-base/draft/` (the same records the static site used). `npm run kb:build` turns it into:
+
+- `server/data/atlas.json`: the full dataset for the existing pages;
+- `server/data/library.json`: 126 structured entries (58 laws, 32 regulators, 8 data-privacy topics, 28 compliance entries). Each has a name, jurisdiction, year enacted, summary, key obligations for companies and a citation to an official source;
+- `docs/content-flags.md`: everything that is ambiguous or lacks a verifiable source. The build flags these instead of guessing, and the Library shows them as ⚑ flags.
+
+## Run the tests
+
+```bash
+npm test               # API tests, client build, then browser tests
+npm run test:api       # API only (node:test, no browser)
+npm run test:site      # browser tests against the built site (run `npm run build` first)
+```
+
+The browser tests start the real Node server and open the site in Chromium. They check every page, filter, export and link, that all 22 country pages and 59 law files open, the Library and its API, and that no page scrolls sideways from phone (375 px) to wide desktop (1440 px). They need internet access (CDN map libraries and fonts) and end with "All checks passed" or a list of what failed. Playwright's Chromium is used if installed (`npx playwright install chromium`), otherwise your Google Chrome.
 
 ## What's in this build
 
 | Page | Route | What it does |
 |---|---|---|
+| Knowledge library | `#/library` | Every act, regulator, data-privacy topic and compliance rule in one place: category tabs, search, jurisdiction and type filters, and a "needs checking" filter for flagged content. Each card shows jurisdiction, year enacted, status, a summary, key obligations and an official citation. Entry pages (`#/library/entry/law-in-dpdp-act`) show obligations grouped by area with a source on each, penalties, review dates and related entries; topic pages compare the rule in all 22 jurisdictions. Served by the Node API |
 | Global explorer | `#/` | Interactive 3D globe: drag to rotate, scroll or +/− to zoom, click any country (or type one in "Fly to") to see its law in a side panel. EU/EEA members open the EU record, and the 5 covered US states can be clicked. Filters by region and status. Below the map, a **Countries / Law files** switch shows either the country cards with key facts or all 59 law files (searchable, filtered by region); `#/?list=laws` opens the law files directly. A tile-grid view remains available and is used automatically if the globe can't load |
 | Country profile | `#/j/IN` | Incident clock and DSAR deadline in the header, scope ("does it reach your software?"), laws and privacy documents, regulators, rules with citations and a "What IT builds" box under each, user rights your product must support, sector rules for software teams, amendment timeline and sources. Exports to JSON or print |
 | Law file | `#/law/IN/dpdp-act` | One scroll-animated page per law: does it reach your systems, what the law says next to what IT builds (filter by Web & SaaS, Mobile, Cloud, Data & AI, Security, HR & internal IT), deadlines, key dates, penalties and a checklist you can tick off and download. Opened from the Explorer's law files, country pages, the globe panel, the compliance starter and search. The old `#/laws` link redirects to the Explorer's law files |
@@ -27,25 +75,68 @@ python3 -m http.server 8765
 | Compare | `#/compare?ids=EU,UK,IN` | Compares 2–5 countries in a summary or detailed view, with a rights matrix and CSV export |
 | Regulators | `#/regulators` | Where incidents are reported and complaints go: each regulator with its jurisdiction's incident clock and complaint links |
 | Change feed | `#/changes` | Upcoming and past amendments and go-live dates, tagged and filterable by IT area (cookies, transfers & cloud, security, AI, children, sensitive data, DSAR, HR, governance, fines) |
-| Method | `#/method` | Source tiers, review workflow, data model, AI policy, and a download of the whole dataset (stands in for an API) |
+| Method | `#/method` | Source tiers, review workflow, data model, AI policy, and a download of the whole dataset |
 
 **Coverage, 22 countries and regions:** EU, Germany (one EU member state with its own extra rules), UK, India, US federal plus California, Colorado, Virginia, Connecticut and Texas, Canada, Brazil, Japan, South Korea, Singapore, Australia, UAE, Saudi Arabia, Nigeria, Kenya, South Africa, China.
 
 ## Files
 
 ```
-index.html             app shell, persistent disclaimer bar
-css/styles.css         design tokens, light + dark themes, print styles for briefs
-js/data/sources.js     source registry (tier, publisher, URL, retrieved date, hash slot)
-js/data/jurisdictions-{a,b,c}.js   jurisdiction records (normalized model)
-js/data/verification.js  source-check log (confirmed / corrected / unresolved, with evidence URLs)
-js/data/taxonomy.js    requirement topics → checklist controls, sectors, data types
-js/globe.js            interactive globe (d3 orthographic projection, country → jurisdiction mapping)
-js/lawdoc.js           Law files: the law-file list used by the Explorer and the scroll-animated law pages
-js/checklist.js        Checklist page: situations, steps and team filters, built on the jurisdiction records
-js/engine.js           rules for when each law applies, with the reasons and sources behind each result
-js/app.js              pages and navigation
-db/schema.sql          PostgreSQL + pgvector schema for the production version
+package.json                      npm workspaces (server, client, tests) and the top-level scripts
+vercel.json                       Vercel build, CDN output, API rewrite and headers
+api/index.js                      Vercel serverless function wrapping the Express API
+.env.example                      optional settings for the API and the Vite proxy
+scripts/dev.mjs                   `npm run dev`: API and React dev server together
+
+knowledge-base/draft/             the draft knowledge base: sources, jurisdictions-{a,b,c}, verification log, taxonomy
+docs/content-flags.md             generated: ambiguous or unsourced content, flagged instead of guessed
+
+server/scripts/build-kb.mjs       draft knowledge base → server/data/atlas.json + library.json + flags report
+server/src/index.js               starts the API (and serves client/dist when built)
+server/src/app.js                 Express app: security headers, /api/v1, static site, error handling
+server/src/routes/api.js          API routes
+server/src/controllers/           entries (list, search, filter, get) and meta (health, categories, flags, dataset…)
+server/src/services/knowledgeBase.js   in-memory queries over the knowledge base
+server/src/middleware/errors.js   400 / 404 / 500 as JSON
+server/test/api.test.js           API tests (node:test)
+
+client/index.html                 app shell (fonts, theme before first paint, d3 + topojson CDN scripts)
+client/src/App.jsx                loads the dataset, routes #hash URLs, renders header, page and footer
+client/src/components/            SiteHeader, SiteSearch, ThemeToggle, SiteFooter, LegacyView
+client/src/components/library/    reusable cards and parts: ActCard, RegulatorCard, ReferenceCard, SectorRuleCard,
+                                  CardShell, EntryCard, Citation, Chips, ObligationList, JurisdictionTable, FlagCallout, Feedback
+client/src/pages/                 LibraryPage, EntryPage
+client/src/lib/                   api client, hash router, legacy boot, formatting helpers
+client/src/styles/site.css        design tokens, light + dark themes, print styles (unchanged design)
+client/src/styles/library.css     Library styles, built only from the same tokens
+client/public/DevPrivacy-Atlas-Architecture-Review.pdf   architecture review, served at the site root
+client/public/legacy/             the existing pages (explorer + globe, profiles, law files, starter, checklist,
+                                  compare, regulators, change feed, method), mounted by React through LegacyView
+
+db/schema.sql                     PostgreSQL + pgvector schema for a later database-backed version
+tests/run.mjs                     browser test runner: starts the Node app, runs both test scripts
+tests/site-tests.js               component tests: every page, filter, export, link, the Library and the API
+tests/width-check.js              layout check: no sideways scrolling or hidden menu links
+```
+
+## Deploying (Vercel)
+
+Live at https://devprivacy-atlas.vercel.app. `vercel.json` sets everything up:
+
+- install with `npm ci`, build with `npm run build` (knowledge base JSON + React app);
+- serve `client/dist` from Vercel's CDN;
+- run the API as one serverless function, [api/index.js](api/index.js) (the same Express app as `npm start`). Every `/api/*` request is rewritten to it, and `server/data` is shipped with it.
+
+Pushes to GitHub don't deploy automatically (`git.deploymentEnabled: false`). Deploy with the Vercel CLI:
+
+```bash
+vercel deploy --prod
+```
+
+After a deploy, run the browser tests against the live site:
+
+```bash
+TEST_URL=https://devprivacy-atlas.vercel.app npm run test:site
 ```
 
 ## How the two plans were reconciled
@@ -69,7 +160,7 @@ db/schema.sql          PostgreSQL + pgvector schema for the production version
 
 1. Load this seed data into Postgres (`db/schema.sql`) and build an admin screen where reviewers approve or edit change proposals.
 2. Have legal researchers verify the 10 most important countries against primary sources. Only then switch their status from `draft` to `verified`.
-3. Move the front end to Next.js: each country page becomes its own SEO page, and `/api/v1/*` serves the same JSON format this build exports.
+3. ~~Serve the knowledge base from an API~~ (done: `/api/v1`, Node.js). Next, render country and library pages on the server so each one is its own SEO page.
 4. Add monitoring: scheduled scans of official sites (detecting changes via hashes, sitemaps and RSS), with AI research such as Perplexity Sonar or deep-research agents producing **leads only**. Every lead becomes a `change_proposal` and needs a Tier 1 or 2 source before a reviewer can approve it.
 5. Add a Q&A assistant that answers only from approved, article-level chunks of the legal text, and checks that every sentence has a citation.
 6. Expand to more countries in waves, starting where users actually operate.

@@ -1,0 +1,455 @@
+// Whole-site component tests. run.mjs loads this into the running site and awaits window.__siteTests.
+window.__siteTests = (async () => {
+  const T = []; const ok = (area, name, cond, info) => T.push({ area, name, pass: !!cond, info: info === undefined ? "" : String(info).slice(0, 120) });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const go = async (h, ms = 450) => { location.hash = h; await wait(ms); };
+  const errs = []; window.addEventListener("error", e => errs.push(e.message)); window.addEventListener("unhandledrejection", e => errs.push(String(e.reason)));
+  const dls = []; const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (this.download) { dls.push(this.download); return; } return origClick.call(this); };
+  let printed = 0; const origPrint = window.print; window.print = () => { printed++; };
+  const pressedOf = sel => $$(sel + ' [aria-pressed="true"]').map(b => b.dataset.r || b.dataset.s || b.dataset.k || b.dataset.a || b.dataset.use || b.dataset.l || b.dataset.m || b.dataset.d || b.dataset.team || b.dataset.id);
+  const visible = sel => $$(sel).filter(x => !x.hidden && x.offsetParent !== null);
+  const toastShown = () => $("#toast").classList.contains("show");
+  Object.keys(localStorage).filter(k => k.startsWith("pla:")).forEach(k => localStorage.removeItem(k));
+  const A = window.ATLAS;
+  await go("#/compare"); await go("#/", 2500); // fresh explorer
+
+  /* ── Navigation ── */
+  for (const a of $$("nav.main a")) {
+    a.click(); await wait(500);
+    ok("Nav", `${a.textContent} renders`, $("#app h1") && a.classList.contains("active"), $("#app h1") && $("#app h1").textContent);
+  }
+  ok("Nav", "brand link goes home", $(".brand").getAttribute("href") === "#/");
+
+  /* ── Name ── */
+  await go("#/", 1200);
+  ok("Name", "header shows DevPrivacy Atlas", $(".brand-name") && $(".brand-name").textContent.trim() === "DevPrivacy Atlas", $(".brand-name") && $(".brand-name").textContent);
+  ok("Name", "explorer title uses new name", document.title.startsWith("DevPrivacy Atlas"), document.title);
+  ok("Name", "old name gone from page", !/Privacy Law Atlas/i.test(document.documentElement.outerHTML), "");
+
+  /* ── Header search ── */
+  await go("#/", 1500);
+  const q = $("#q");
+  q.value = "dpdp"; q.dispatchEvent(new Event("input"));
+  ok("Search", "shows results for 'dpdp'", $("#qres").classList.contains("open") && $("#qres").textContent.includes("DPDP Act"));
+  q.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await wait(600);
+  ok("Search", "Enter opens the first result", location.hash.startsWith("#/law/IN/") || location.hash.startsWith("#/j/IN"), location.hash);
+  ok("Search", "input cleared after opening", q.value === "");
+  q.value = "zzzzqq"; q.dispatchEvent(new Event("input"));
+  ok("Search", "no-match message", $("#qres").textContent.includes("No matches"));
+  q.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ok("Search", "Escape closes results", !$("#qres").classList.contains("open"));
+  q.value = ""; document.activeElement.blur();
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+  ok("Search", "'/' focuses search", document.activeElement === q); q.blur();
+  q.value = "information commission"; q.dispatchEvent(new Event("input"));
+  const regHit = $$("#qres a").find(a => a.textContent.includes("Regulator"));
+  ok("Search", "finds regulators", !!regHit);
+  q.value = ""; q.dispatchEvent(new Event("input"));
+
+  /* ── Theme ── */
+  const before = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  $("#theme").click();
+  ok("Theme", "toggle switches theme", document.documentElement.dataset.theme && document.documentElement.dataset.theme !== before, document.documentElement.dataset.theme);
+  ok("Theme", "choice is saved", localStorage.getItem("pla:theme") === JSON.stringify(document.documentElement.dataset.theme));
+  $("#theme").click();
+  ok("Theme", "toggle switches back", document.documentElement.dataset.theme === before);
+
+  /* ── Explorer ── */
+  await go("#/", 2500);
+  ok("Explorer", "hero links to the checklist", $$(".hero a.btn").some(a => a.getAttribute("href") === "#/checklist"));
+  const cardsN = () => visible("#cards .jcard").length;
+  ok("Explorer", "22 country cards", cardsN() === 22, cardsN());
+  $('#fRegion [data-r="Europe"]').click(); await wait(100);
+  ok("Explorer", "region filter Europe", cardsN() === 3 && $$("#cards .jcard").every(c => c.textContent.includes("Europe")), cardsN());
+  $('#fRegion [data-r="Europe"]').click(); await wait(100);
+  ok("Explorer", "clicking the active region again clears it", cardsN() === 22 && pressedOf("#fRegion")[0] === "All", pressedOf("#fRegion"));
+  $('#fRegion [data-r="All"]').click(); await wait(100);
+  $('#fStatus [data-s="sectoral"]').click(); await wait(100);
+  ok("Explorer", "status filter Sectoral", cardsN() === 1, cardsN());
+  $('#fStatus [data-s="sectoral"]').click(); await wait(100);
+  ok("Explorer", "clicking the active status again clears it", cardsN() === 22 && pressedOf("#fStatus")[0] === "All", pressedOf("#fStatus"));
+  $('#fStatus [data-s="All"]').click();
+  $('#fRegion [data-r="Middle East & Africa"]').click(); $('#fStatus [data-s="sectoral"]').click(); await wait(100);
+  ok("Explorer", "no-match message for empty filter combo", $("#cards .empty") && /no jurisdictions/i.test($("#cards").textContent));
+  ok("Explorer", "empty state offers a way to clear filters", !!$("#cards .empty [data-clear]"));
+  if ($("#cards .empty [data-clear]")) { $("#cards .empty [data-clear]").click(); await wait(150); ok("Explorer", "clear filters restores all cards", cardsN() === 22, cardsN()); }
+  $('#fRegion [data-r="All"]').click(); $('#fStatus [data-s="All"]').click(); await wait(100);
+  // Globe
+  ok("Explorer", "globe drew countries", $$("#globeHost path").length > 150, $$("#globeHost path").length);
+  $('#globePanel [data-focus="JP"]').click(); await wait(900);
+  ok("Explorer", "panel chip opens Japan", $("#globePanel h3").textContent.includes("Japan"));
+  ok("Explorer", "panel has law file button", $$("#globePanel a.btn").some(b => b.textContent.includes("Law file")));
+  $("#globePanel [data-reset]").click(); await wait(100);
+  ok("Explorer", "panel back button resets", $("#globePanel h3").textContent.includes("Click anywhere"));
+  $("#flyQ").value = "Brazil"; $("#flyForm").requestSubmit(); await wait(1000);
+  ok("Explorer", "fly to Brazil", $("#globePanel h3").textContent.includes("Brazil"), $("#globePanel h3").textContent);
+  $("#flyQ").value = "Atlantis"; $("#flyForm").requestSubmit(); await wait(150);
+  ok("Explorer", "fly to unknown country shows a message", toastShown() && $("#toast").textContent.includes("Atlantis"));
+  $("#flyQ").value = "Kenya"; $("#flyForm").requestSubmit(); await wait(1000);
+  ok("Explorer", "fly to Kenya", $("#globePanel h3").textContent.includes("Kenya"));
+  $("#flyQ").value = "France"; $("#flyForm").requestSubmit(); await wait(1000);
+  ok("Explorer", "fly to EU member maps to EU GDPR", $("#globePanel").textContent.includes("European Union"));
+  for (const a of ["in", "out", "spin", "spin", "reset"]) { const b = $(`#globeHost [data-a="${a}"]`); if (b) b.click(); await wait(80); }
+  ok("Explorer", "globe controls exist", $$("#globeHost .gbtn").length === 4);
+  // Grid mode
+  $('#mapMode [data-m="grid"]').click(); await wait(150);
+  ok("Explorer", "grid view shows 22 tiles", !$("#tilemap").hidden && $$("#tilemap .tile").length === 22 && $("#globeLayout").hidden);
+  $('#fRegion [data-r="Americas"]').click(); await wait(100);
+  ok("Explorer", "grid dims tiles outside region", $$("#tilemap .tile.dim").length === 22 - $$("#cards .jcard").length, $$("#tilemap .tile.dim").length);
+  $('#fRegion [data-r="All"]').click();
+  $('#mapMode [data-m="globe"]').click(); await wait(1500);
+  ok("Explorer", "back to globe view", !$("#globeLayout").hidden && $$("#globeHost path").length > 150);
+  // Law files list
+  $('#listMode [data-l="laws"]').click(); await wait(200);
+  ok("Explorer", "law files list shows 59", $$("#lawFiles .ld-file").length === 59 && $("#cards").hidden);
+  const lq = $("#lawQ"); lq.value = "gdpr"; lq.dispatchEvent(new Event("input")); await wait(100);
+  ok("Explorer", "law search 'gdpr'", $$("#lawFiles .ld-file").length >= 4 && $$("#lawFiles .ld-file").every(f => /gdpr/i.test(f.textContent) || /European|Germany|United Kingdom/.test(f.closest(".ld-lib-group").textContent)), $$("#lawFiles .ld-file").length);
+  lq.value = "zzzz"; lq.dispatchEvent(new Event("input")); await wait(100);
+  ok("Explorer", "law search no-match message", /No law file matches/.test($("#lawFiles").textContent));
+  lq.value = ""; lq.dispatchEvent(new Event("input"));
+  $('#fRegion [data-r="Asia-Pacific"]').click(); await wait(100);
+  ok("Explorer", "region filter applies to law files", $$("#lawFiles .ld-lib-group").length === 6, $$("#lawFiles .ld-lib-group").length);
+  $('#fRegion [data-r="All"]').click();
+  $('#listMode [data-l="countries"]').click(); await wait(150);
+  ok("Explorer", "back to countries", cardsN() === 22 && !$("#fStatus").hidden && $("#lawQ").hidden);
+  $("#cards .jcard").click(); await wait(400);
+  ok("Explorer", "card opens its profile", location.hash.startsWith("#/j/"), location.hash);
+
+  /* ── Country profile ── */
+  dls.length = 0; printed = 0;
+  await go("#/j/DE");
+  $("#dlJ").click(); await wait(50);
+  ok("Profile", "Export JSON downloads", dls.includes("de-privacy-law.json"), dls);
+  $$(".review-panel .btn").find(b => b.textContent.includes("Print")).click();
+  ok("Profile", "Print brief opens print", printed === 1);
+  ok("Profile", "law table links to every law file", $$(".law-link").length === A.byId.DE.laws.length && $$(".it-guide-link").length === A.byId.DE.laws.length);
+  ok("Profile", "What IT builds boxes", $$(".it-do").length > 5);
+  ok("Profile", "inherited topics labelled", $$(".inh").length > 0);
+  const cmpLink = $$(".review-panel a").find(a => a.textContent === "Compare");
+  ok("Profile", "Compare link", cmpLink && cmpLink.getAttribute("href") === "#/compare?ids=DE,EU");
+  const ckLink = $$(".review-panel a").find(a => a.textContent === "Task checklist");
+  ok("Profile", "Task checklist link", ckLink && ckLink.getAttribute("href") === "#/checklist?j=DE", ckLink && ckLink.getAttribute("href"));
+  $(".review-panel a.primary").click(); await wait(600);
+  ok("Profile", "Open law file button", location.hash === A.lawHref(A.byId.DE, A.byId.DE.laws[0]), location.hash);
+  await go("#/j/ZZ");
+  ok("Profile", "unknown country message", /Unknown jurisdiction/.test($("#app").textContent));
+  await go("#/j/US-CA");
+  ok("Profile", "US state profile renders", $("#app h1").textContent.includes("California"));
+
+  /* ── Compare ── */
+  await go("#/compare?ids=EU,UK");
+  const cols = () => $$("table.cmp thead th").length - 1;
+  ok("Compare", "two columns", cols() === 2, cols());
+  const cmpCk = $$("#app a.btn").find(a => a.textContent.includes("Task checklist"));
+  ok("Compare", "Task checklist link for the picked countries", cmpCk && cmpCk.getAttribute("href") === "#/checklist?j=EU,UK", cmpCk && cmpCk.getAttribute("href"));
+  $('#cmpPick [data-id="IN"]').click(); await wait(400);
+  ok("Compare", "picker adds India", cols() === 3 && location.hash.includes("IN"), location.hash);
+  $('#cmpPick [data-id="IN"]').click(); await wait(400);
+  ok("Compare", "picker removes India", cols() === 2);
+  for (const id of ["IN", "JP", "BR"]) { $(`#cmpPick [data-id="${id}"]`).click(); await wait(350); }
+  $('#cmpPick [data-id="SG"]').click(); await wait(200);
+  ok("Compare", "sixth pick is refused with a message", cols() === 5 && toastShown() && /Up to 5/.test($("#toast").textContent));
+  const rowsSummary = $$("table.cmp tbody tr").length;
+  $('#mode [data-d="1"]').click(); await wait(300);
+  ok("Compare", "Detailed view adds rows", $$("table.cmp tbody tr").length > rowsSummary);
+  $('#mode [data-d="0"]').click(); await wait(300);
+  ok("Compare", "Summary view", $$("table.cmp tbody tr").length === rowsSummary);
+  dls.length = 0; $("#dlCmp").click();
+  ok("Compare", "CSV export", dls.includes("comparison.csv"));
+  await go("#/compare?ids=EU");
+  ok("Compare", "single pick asks for two", /Select at least two/.test($("#app").textContent));
+  await go("#/compare?ids=EU,UK");
+
+  /* ── Compliance starter ── */
+  await go("#/starter");
+  $("#reset").click(); await wait(300);
+  ok("Starter", "empty state before choosing", /Start by choosing/.test($("#out").textContent));
+  $("#ex2").click(); await wait(300);
+  ok("Starter", "example loads results", $$("#out .result-card").length >= 3, $$("#out .result-card").length);
+  ok("Starter", "example product type is SaaS", $("#biz").value === "saas");
+  ok("Starter", "links to a matching task checklist", $("#toCk") && $("#toCk").getAttribute("href") === "#/checklist?s=launch,tracking&j=IN,UK,DE&d=abroad", $("#toCk") && $("#toCk").getAttribute("href"));
+  $("#toCk").click(); await wait(500);
+  ok("Starter", "checklist link opens with those choices", location.hash.startsWith("#/checklist") && $$('#ckPick [aria-pressed="true"]').length === 3 && $$('#ckSits [aria-pressed="true"]').length === 2, location.hash);
+  await go("#/starter");
+  ok("Starter", "result laws link to law files", $$('#out .result-card a[href^="#/law/"]').length > 0);
+  const pickUS = $('.pick[data-field="markets"] [data-id="US-CA"]'); pickUS.click(); await wait(150);
+  ok("Starter", "US thresholds panel appears", !$("#usPanel").hidden);
+  const caCard = () => $$("#out .result-card").find(c => c.textContent.includes("California"));
+  ok("Starter", "California below threshold by default", caCard() && /Threshold not met/.test(caCard().textContent));
+  const vol = $("#usVol"); vol.value = "100000"; vol.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
+  ok("Starter", "California applies at 100k consumers", caCard() && /Applies/.test(caCard().querySelector(".chip").textContent));
+  pickUS.click(); await wait(150);
+  ok("Starter", "US panel hides when no US pick", $("#usPanel").hidden);
+  $('#role [data-v="processor"]').click(); await wait(150);
+  ok("Starter", "processor role adds trail note", /As a processor/.test($("#out").textContent));
+  $('#role [data-v="controller"]').click(); await wait(100);
+  const health = $('[data-data="health"]'); health.click(); await wait(150);
+  ok("Starter", "health data adds sensitive-data checklist", $$("#out .ck-head .ctl").some(c => /Sensitive/.test(c.textContent)));
+  health.click(); await wait(100);
+  const biz = $("#biz"); biz.value = "employer"; biz.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
+  ok("Starter", "Internal IT / HR product type works", /Internal IT/.test($("#biz").selectedOptions[0].textContent));
+  dls.length = 0; printed = 0;
+  $("#dlRes").click(); $("#dlCsv").click(); $$("#out .btn").find(b => b.textContent.includes("Print")).click();
+  ok("Starter", "JSON + CSV export and print", dls.includes("compliance-starter.json") && dls.includes("compliance-checklist.csv") && printed === 1, dls);
+  await go("#/compare"); await go("#/starter");
+  ok("Starter", "choices kept after leaving the page", $$('.pick button[aria-pressed="true"]').length >= 4);
+  $("#reset").click(); await wait(200);
+  ok("Starter", "reset clears choices", $$('.pick button[aria-pressed="true"]').length === 0 && /Start by choosing/.test($("#out").textContent));
+
+
+  /* ── Checklist ── */
+  Object.keys(localStorage).filter(k => k.startsWith("pla:checklist") || k === "pla:ckDone").forEach(k => localStorage.removeItem(k));
+  localStorage.setItem("pla:starter", JSON.stringify({ established: ["IN"], markets: ["UK", "SG"], business: "saas", role: "controller", data: [], monitors: false, transfers: false, us: { volume: 0, revenueOver: false, sale: "none", smallBusiness: false } }));
+  await go("#/"); await go("#/checklist", 500);
+  const navIds = $$("nav.main a").map(a => a.dataset.nav);
+  ok("Checklist", "nav link sits beside Compliance starter", navIds.indexOf("checklist") === navIds.indexOf("starter") + 1, navIds.join());
+  ok("Checklist", "nav link is active", $('nav.main a[data-nav="checklist"]').classList.contains("active"));
+  ok("Checklist", "page title", document.title === "Checklist · DevPrivacy Atlas", document.title);
+  ok("Checklist", "default: Launch picked and in the address", pressedOf("#ckSits").join() === "launch" && location.hash === "#/checklist?s=launch", location.hash);
+  ok("Checklist", "warns when no countries are picked", /No countries picked/.test($("#ckOut").textContent));
+  ok("Checklist", "launch steps grouped by when to do them", $$("#ckOut .ckl-card").length === 1 && $$("#ckOut .ckl-phase").map(p => p.textContent).join() === "Plan,Build,Before go-live,After go-live", $$("#ckOut .ckl-phase").map(p => p.textContent).join());
+  const allN = () => +$("#ckAllN").textContent, doneN = () => +$("#ckDoneN").textContent;
+  ok("Checklist", "progress counts every task", allN() === $$("#ckOut input[data-id]").length && allN() > 20, allN());
+  ok("Checklist", "disclaimer shown", /General information, not legal advice/.test($("#ckOut").textContent));
+  // Countries
+  $("#ckUseStarter").click(); await wait(120);
+  ok("Checklist", "uses the Compliance starter countries", pressedOf("#ckPick").sort().join() === "IN,SG,UK" && location.hash.includes("j=IN,UK,SG"), location.hash);
+  $("#ckClearJ").click(); await wait(100);
+  ok("Checklist", "clear countries", pressedOf("#ckPick").length === 0 && /No countries picked/.test($("#ckOut").textContent));
+  $('#ckPick [data-id="IN"]').click(); await wait(100);
+  $('#ckPick [data-id="DE"]').click(); await wait(100);
+  ok("Checklist", "picking countries updates the address", location.hash.includes("j=IN,DE"), location.hash);
+  ok("Checklist", "Germany brings in EU-wide rules", /Also included: .*European Union/.test($("#ckOut").textContent));
+  ok("Checklist", "deadline table lists each country", $$("#ckOut .ckl-key tbody tr").length === 3, $$("#ckOut .ckl-key tbody tr").length);
+  ok("Checklist", "deadline table shows draft review labels", /Draft · pending review/.test($("#ckOut .ckl-key").textContent));
+  ok("Checklist", "requirements carry citations", $$("#ckOut .ckl-topic .ck-row .cite").length > 5, $$("#ckOut .ckl-topic .ck-row .cite").length);
+  ok("Checklist", "DSAR rows show each deadline", $$('#ckOut [data-topic="rightsNote"] .ckl-fact').length >= 2);
+  ok("Checklist", "German rows that only repeat EU GDPR are shown once", $$("#ckOut .ckl-topic .inh").length === 0);
+  ok("Checklist", "coming-up dates section", /Coming up for these countries/.test($("#ckOut").textContent));
+  $('#ckPick [data-id="DE"]').click(); await wait(100);
+  ok("Checklist", "clicking a country again removes it", pressedOf("#ckPick").join() === "IN" && !/European Union/.test($("#ckOut .ckl-key").textContent));
+  // Situations
+  $('#ckSits [data-s="incident"]').click(); await wait(100);
+  ok("Checklist", "a second situation adds its steps", $$("#ckOut .ckl-card").length === 2 && location.hash.includes("s=launch,incident"), location.hash);
+  ok("Checklist", "incident adds breach topic and regulators", !!$('#ckOut [data-topic="breach"]') && /Who you may need to notify/.test($("#ckOut").textContent));
+  $('#ckSits [data-s="incident"]').click(); await wait(100);
+  ok("Checklist", "clicking a situation again removes it", $$("#ckOut .ckl-card").length === 1 && !/Who you may need to notify/.test($("#ckOut").textContent));
+  $('#ckSits [data-s="launch"]').click(); await wait(100);
+  ok("Checklist", "no situation asks you to pick one", /Pick what you are working on/.test($("#ckOut").textContent));
+  $('#ckOut [data-act="example"]').click(); await wait(150);
+  ok("Checklist", "example loads", pressedOf("#ckSits").join() === "launch" && pressedOf("#ckPick").sort().join() === "DE,IN,UK" && $('[data-flag="abroad"]').checked && !!$('#ckOut [data-topic="transfers"]'));
+  // Team
+  const topicsAll = $$("#ckOut .ckl-topic").length, stepsAll = $$("#ckOut .ckl-card input").length;
+  $('#ckTeam [data-team="security"]').click(); await wait(100);
+  ok("Checklist", "team filter narrows steps and topics", $$("#ckOut .ckl-card input").length < stepsAll && $$("#ckOut .ckl-topic").length < topicsAll && location.hash.includes("t=security"), `${stepsAll}/${topicsAll}`);
+  ok("Checklist", "hidden topics note offers everyone's view", !!$('#ckOut [data-act="everyone"]'));
+  $('#ckTeam [data-team="security"]').click(); await wait(100);
+  ok("Checklist", "clicking the active team again shows everyone", pressedOf("#ckTeam").join() === "all" && $$("#ckOut .ckl-topic").length === topicsAll && !location.hash.includes("t="), pressedOf("#ckTeam"));
+  $('#ckTeam [data-team="legal"]').click(); await wait(100);
+  ok("Checklist", "Legal & compliance sees evidence, not build tasks", $$("#ckOut .ckl-topic").length === topicsAll && $$("#ckOut .ckl-topic input").length > 0 && $$("#ckOut .ckl-topic input").every(i => i.dataset.id.endsWith(".ev")));
+  $('#ckTeam [data-team="cloud"]').click(); await wait(100);
+  $('#ckOut [data-act="everyone"]').click(); await wait(100);
+  ok("Checklist", "'Show everyone's' button resets the team", pressedOf("#ckTeam").join() === "all" && $$("#ckOut .ckl-topic").length === topicsAll);
+  // Data flags
+  $('[data-flag="children"]').click(); await wait(100);
+  ok("Checklist", "children flag adds the children topic", !!$('#ckOut [data-topic="children"]') && location.hash.includes("children"));
+  $('[data-flag="children"]').click(); await wait(100);
+  ok("Checklist", "unticking a flag removes its topic", !$('#ckOut [data-topic="children"]'));
+  $('[data-flag="employee"]').click(); await wait(100);
+  ok("Checklist", "employee flag shows extra employment rules", /Extra rules for your data and sector/.test($("#ckOut").textContent));
+  $('[data-flag="employee"]').click(); await wait(100);
+  // Ticks
+  $("#ckOut input[data-id]").click(); await wait(50);
+  ok("Checklist", "ticking updates progress", doneN() === 1 && $("#ckBar").style.width !== "0%", $("#ckBar").style.width);
+  const cardN = $("#ckOut .ckl-card [data-n]").textContent;
+  ok("Checklist", "card counter updates", /^1\//.test(cardN), cardN);
+  await go("#/compare"); await go("#/checklist", 500);
+  ok("Checklist", "choices and ticks are remembered", pressedOf("#ckPick").length === 3 && $("#ckOut input[data-id]").checked, location.hash);
+  dls.length = 0; printed = 0;
+  $('#ckOut [data-act="csv"]').click(); $('#ckOut [data-act="md"]').click(); $('#ckOut [data-act="print"]').click();
+  ok("Checklist", "CSV + Markdown export and print", dls.includes("privacy-checklist.csv") && dls.includes("privacy-checklist.md") && printed === 1, dls);
+  ok("Checklist", "print header carries the scope", /Privacy checklist/.test($("#ckOut .print-only").textContent) && /India/.test($("#ckOut .print-only").textContent));
+  const clrBtn = $('#ckOut [data-act="clear"]'); clrBtn.click(); await wait(50);
+  ok("Checklist", "clear ticks asks for a second click", doneN() === 1 && /again/.test(clrBtn.textContent));
+  clrBtn.click(); await wait(50);
+  ok("Checklist", "second click clears the ticks", doneN() === 0 && !$("#ckOut input[data-id]").checked);
+  // US state adds the federal layer
+  $("#ckClearJ").click(); await wait(80);
+  $('#ckPick [data-id="US-CA"]').click(); await wait(100);
+  ok("Checklist", "a US state adds the federal layer", /United States \(federal\)/.test($("#ckOut .ckl-key").textContent));
+  // Links
+  await go("#/checklist?s=dsar,vendor&j=UK&t=data&d=sensitive", 500);
+  ok("Checklist", "shared link restores choices", pressedOf("#ckSits").sort().join() === "dsar,vendor" && pressedOf("#ckPick").join() === "UK" && pressedOf("#ckTeam").join() === "data" && $('[data-flag="sensitive"]').checked, location.hash);
+  await go("#/checklist?s=bogus&j=XX&t=nope", 400);
+  ok("Checklist", "bad link values are ignored safely", /Pick what you are working on/.test($("#ckOut").textContent) && pressedOf("#ckTeam").join() === "all");
+  $("#ckReset").click(); await wait(100);
+  ok("Checklist", "reset choices", pressedOf("#ckSits").join() === "launch" && pressedOf("#ckPick").length === 0 && location.hash === "#/checklist?s=launch", location.hash);
+  const ckBad = [];
+  for (const sid of $$("#ckSits [data-s]").map(b => b.dataset.s)) {
+    location.hash = `#/checklist?s=${sid}&j=${A.J.map(j => j.id).join(",")}&t=all&d=children,sensitive,abroad,employee`; await wait(150);
+    if (!$("#ckOut .ckl-card") || !$("#ckOut .ckl-topic") || $$("#ckOut .ckl-key tbody tr").length !== 22) ckBad.push(sid);
+  }
+  ok("Checklist", "all 10 situations render for all 22 countries", ckBad.length === 0 && $$("#ckSits [data-s]").length === 10, ckBad.join());
+  location.hash = "#/checklist?s=review&j=&t=all&d="; await wait(150);
+  ok("Checklist", "annual review covers every topic", $$("#ckOut .ckl-topic").length === A.TOPICS.length, $$("#ckOut .ckl-topic").length);
+  $("#ckReset").click(); await wait(80);
+
+  /* ── Regulators ── */
+  await go("#/regulators");
+  const regRows = () => visible("#rgT tr").length;
+  const allRegs = regRows();
+  $('#rgF [data-r="Europe"]').click(); await wait(80);
+  ok("Regulators", "region filter", regRows() > 0 && regRows() < allRegs, regRows());
+  $('#rgF [data-r="Europe"]').click(); await wait(80);
+  ok("Regulators", "clicking the active region again clears it", regRows() === allRegs && pressedOf("#rgF")[0] === "All", pressedOf("#rgF"));
+  $('#rgF [data-r="All"]').click();
+  ok("Regulators", "incident clock column", $$("thead th").some(t => t.textContent === "Incident clock"));
+
+  /* ── Change feed ── */
+  await go("#/changes");
+  const items = () => visible(".tl-item").length;
+  const allItems = items();
+  $('#chF [data-k="rules"]').click(); await wait(80);
+  ok("Change feed", "type filter", items() > 0 && items() < allItems, items());
+  $('#chF [data-k="rules"]').click(); await wait(80);
+  ok("Change feed", "clicking the active type again clears it", items() === allItems && pressedOf("#chF")[0] === "all", pressedOf("#chF"));
+  $('#chF [data-k="all"]').click(); await wait(50);
+  $('#chA [data-a="children"]').click(); await wait(80);
+  ok("Change feed", "IT area filter", items() > 0 && items() < allItems, items());
+  $('#chA [data-a="children"]').click(); await wait(80);
+  ok("Change feed", "clicking the active IT area again clears it", items() === allItems && pressedOf("#chA")[0] === "all", pressedOf("#chA"));
+  $('#chA [data-a="all"]').click(); await wait(50);
+  $('#chF [data-k="proposal"]').click(); $('#chA [data-a="hr"]').click(); await wait(80);
+  ok("Change feed", "empty filter combo shows a message", items() === 0 && /No changes match/i.test($("#app").textContent));
+  const clr = $("#app [data-clear]");
+  ok("Change feed", "clear-filters control is offered", !!clr && clr.offsetParent !== null);
+  if (clr) { clr.click(); await wait(100); ok("Change feed", "clear filters restores everything", items() === allItems && pressedOf("#chF")[0] === "all" && pressedOf("#chA")[0] === "all"); }
+  $('#chF [data-k="proposal"]').click(); await wait(50);
+  ok("Change feed", "upcoming count follows the filter", $("#app h2 .chip") && +$("#app h2 .chip").textContent === visible("#tlUp .tl-item").length, $("#app h2 .chip") && $("#app h2 .chip").textContent);
+  await go("#/"); await go("#/changes");
+  ok("Change feed", "filter is kept when you come back, with a visible Clear", pressedOf("#chF")[0] === "proposal" && !$("#chClear").hidden && /Showing/.test($("#chCount").textContent), pressedOf("#chF"));
+  $("#chClear").click(); await wait(80);
+  ok("Change feed", "Clear brings back every change", items() === allItems, items());
+
+  /* ── Method ── */
+  await go("#/method"); dls.length = 0;
+  $("#dlAll").click(); $("#dlSrc").click();
+  ok("Method", "dataset JSON + source CSV", dls.includes("devprivacy-atlas.json") && dls.includes("sources.csv"), dls);
+
+  /* ── Law file ── */
+  await go("#/law/IN/dpdp-act", 900);
+  ok("Law file", "renders with cards and checklist", $$(".ld-card").length === 14 && $$(".ld-ck").length === 44);
+  const offN = () => $$(".ld-card.ld-off").length;
+  $('.ld-uses [data-use="security"]').click(); await wait(100);
+  ok("Law file", "'I work on' filter dims other cards", offN() > 0, offN());
+  $('.ld-uses [data-use="security"]').click(); await wait(100);
+  ok("Law file", "clicking the active area again clears it", offN() === 0 && pressedOf(".ld-uses")[0] === "all", pressedOf(".ld-uses"));
+  $('.ld-uses [data-use="all"]').click();
+  const origScrollTo = window.scrollTo; let scrolledTo = null; window.scrollTo = (o) => { scrolledTo = o; };
+  const y0 = scrollY; $('.ld-toc a[data-sec="checklist"]').click(); await wait(100); window.scrollTo = origScrollTo;
+  ok("Law file", "contents link scrolls to its section", scrolledTo && scrolledTo.top > y0 + 300, JSON.stringify(scrolledTo));
+  window.dispatchEvent(new Event("scroll")); await wait(100);
+  ok("Law file", "reading progress bar moves", parseFloat($("#ldBar").style.width || getComputedStyle($("#ldBar")).width) > 0, $("#ldBar").style.cssText);
+  const cb = $(".ld-check input"); const cnt0 = $("#ldCount").textContent; cb.click(); await wait(50);
+  ok("Law file", "ticking a task updates the count", $("#ldCount").textContent !== cnt0, `${cnt0} → ${$("#ldCount").textContent}`);
+  await go("#/j/IN"); await go("#/law/IN/dpdp-act", 700);
+  ok("Law file", "ticked task is remembered", $(".ld-check input").checked);
+  $(".ld-check input").click();
+  dls.length = 0; $("#ldCsv").click();
+  ok("Law file", "checklist CSV download", dls.some(d => d.endsWith("-it-checklist.csv")), dls);
+  ok("Law file", "breadcrumb back to law files", $$(".crumbs a").some(a => a.getAttribute("href") === "#/?list=laws"));
+  await go("#/law/ZZ/none");
+  ok("Law file", "unknown law message", /isn't in the dataset/.test($("#app").textContent));
+  await go("#/laws", 1500);
+  ok("Law file", "old #/laws link opens law files list", location.hash === "#/?list=laws" && !$("#lawFiles").hidden);
+  let bad = [];
+  for (const j of A.J) for (const l of j.laws) { location.hash = A.lawHref(j, l); await wait(30); if (!$(".ld-hero")) bad.push(j.id + "/" + l.short); }
+  ok("Law file", "all 59 law files open", bad.length === 0, bad.join(", "));
+  bad = [];
+  for (const j of A.J) { location.hash = "#/j/" + j.id; await wait(30); if (!$(".jhead")) bad.push(j.id); }
+  ok("Profile", "all 22 country pages open", bad.length === 0, bad.join(", "));
+
+  /* ── Library (React pages on the Node API) ── */
+  const setVal = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v); el.dispatchEvent(new Event("input", { bubbles: true })); };
+  const cards = () => $$(".lib-card:not(.lib-skel)");
+  const count = () => ($("#lib-count") || {}).textContent || "";
+  const titles = () => cards().map(c => c.querySelector(".lib-title").textContent).join(",");
+  await go("#/library", 1200);
+  ok("Library", "page renders with its title", $("#app h1") && document.title === "Library · DevPrivacy Atlas", document.title);
+  ok("Library", "nav link is active", $('nav.main a[data-nav="library"]').classList.contains("active"));
+  ok("Library", "lists all 126 entries", /^126 entries/.test(count()), count());
+  ok("Library", "four category sections", $$(".lib-section").length === 4, $$(".lib-section").length);
+  ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
+  ok("Library", "stats show entries, jurisdictions, sources", $$(".lib-hero .stat .n").slice(0, 3).map(n => n.textContent).join(",") === "126,22,85", $$(".lib-hero .stat .n").map(n => n.textContent).join(","));
+  ok("Library", "draft-content callout shown", $(".lib-global") && /AI-assisted drafts/.test($(".lib-global").textContent));
+  $$(".lib-tab").find(t => t.textContent.includes("Laws")).click(); await wait(700);
+  ok("Library", "Laws tab shows only laws", /^58 entries/.test(count()) && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws"), count() + " " + location.hash);
+  $('nav.main a[data-nav="library"]').click(); await wait(900);
+  ok("Library", "nav link resets the filters", /^126 entries/.test(count()) && location.hash === "#/library", count() + " " + location.hash);
+  await go("#/library?cat=laws&j=IN", 900);
+  ok("Library", "jurisdiction filter (India laws)", titles() === "DPDP Act,DPDP Rules,SPDI Rules", titles());
+  ok("Library", "jurisdiction spotlight links to profile", $(".lib-spot") && $(".lib-spot a").getAttribute("href") === "#/j/IN");
+  ok("Library", "act card shows year, status and source", cards()[0] && cards()[0].querySelector(".lib-year").textContent === "2023" && cards()[0].querySelector(".chip .dot") && cards()[0].querySelector(".cite .tier-1"));
+  const jSel = $("#lib-j"); jSel.value = "DE"; jSel.dispatchEvent(new Event("change", { bubbles: true })); await wait(800);
+  ok("Library", "EU GDPR listed for Germany", titles().split(",").includes("EU GDPR") && location.hash.includes("j=DE"), titles() + " " + location.hash);
+  $(".lib-reset").click(); await wait(800);
+  ok("Library", "clear filters", /^126 entries/.test(count()) && location.hash === "#/library", location.hash);
+  setVal($("#lib-q"), "information commissioner"); await wait(1000);
+  ok("Library", "search finds the regulator", cards()[0] && cards()[0].classList.contains("cat-regulators") && location.hash.includes("q=information"), titles().slice(0, 100));
+  setVal($("#lib-q"), "zzzzqq"); await wait(1000);
+  ok("Library", "no-match message", /Nothing matches/.test($("#app").textContent));
+  await go("#/library?cat=compliance&j=UK", 900);
+  const breach = $('.lib-card[data-entry="ref-breach"]');
+  ok("Library", "topic card narrows to the UK rule", breach && breach.querySelector(".lib-peek") && /United Kingdom/.test(breach.querySelector(".lib-peek").textContent));
+  ok("Library", "topic card shows coverage", breach && breach.querySelectorAll(".lib-cover-flags span").length === 22);
+  await go("#/library?flagged=1", 900);
+  ok("Library", "'needs checking' shows only flagged entries", cards().length > 0 && cards().every(c => c.querySelector(".lib-flag")), cards().length);
+  await go("#/library/entry/law-in-dpdp-act", 900);
+  ok("Library entry", "act page renders", $("#app h1").textContent === "DPDP Act" && document.title === "DPDP Act · Library · DevPrivacy Atlas", document.title);
+  ok("Library entry", "year, status and review shown", /Enacted 2023/.test($(".lib-entry-head").textContent) && /Phasing in/.test($(".lib-entry-head").textContent) && /Draft · pending review/.test($(".lib-entry-head").textContent));
+  ok("Library entry", "obligations each carry a source", $$(".lib-main .req").length >= 10 && $$(".lib-main .req").every(r => r.querySelector(".cite")), $$(".lib-main .req").length);
+  ok("Library entry", "penalties cited", $(".lib-penalty") && /250 crore/.test($(".lib-penalty").textContent) && $(".lib-penalty .cite"));
+  ok("Library entry", "related entries listed", $$(".lib-entry-page .lib-grid .lib-card").length > 0);
+  const lawFile = $$(".lib-side a").find(a => a.textContent === "Open law file");
+  ok("Library entry", "links to the law file", lawFile && lawFile.getAttribute("href") === "#/law/IN/dpdp-act");
+  if (lawFile) { lawFile.click(); await wait(700); }
+  ok("Library entry", "law file opens from the library", $(".ld-hero") && location.hash === "#/law/IN/dpdp-act");
+  await go("#/library/entry/reg-uk-1", 900);
+  ok("Library entry", "regulator page renders", $(".lib-entry-head") && /Incident clock/.test($(".lib-side").textContent) && $$(".lib-lawlink").length > 0, $("#app h1") && $("#app h1").textContent);
+  await go("#/library/entry/ref-breach", 900);
+  const rows = () => $$(".lib-table tbody tr").length;
+  ok("Library entry", "topic page compares 22 jurisdictions", rows() === 22, rows());
+  const europe = $$(".lib-region .fchip").find(b => b.textContent.startsWith("Europe"));
+  if (europe) { europe.click(); await wait(200); }
+  ok("Library entry", "region filter narrows the table", rows() > 0 && rows() < 22, rows());
+  ok("Library entry", "practice guidance labelled as not law", $(".lib-guidance") && /not a legal requirement/.test($(".lib-guidance").textContent));
+  await go("#/library/entry/law-uk-uk-gdpr", 900);
+  ok("Library entry", "ambiguous date is flagged", $(".lib-flags") && /Date needs a decision/.test($(".lib-flags").textContent));
+  await go("#/library/entry/no-such-entry", 900);
+  ok("Library entry", "unknown entry message", /isn't in the knowledge base/.test($("#app").textContent));
+  await go("#/", 1200);
+  q.value = "gdpr"; q.dispatchEvent(new Event("input"));
+  const libRow = $$("#qres a").slice(-1)[0];
+  ok("Library", "header search offers a library search", libRow && libRow.getAttribute("href") === "#/library?q=gdpr", libRow && libRow.getAttribute("href"));
+  q.value = ""; q.dispatchEvent(new Event("input"));
+  ok("Library", "footer version line", $("#ver").textContent === "22 jurisdictions · 85 sources · dataset built 4 Dec 2026", $("#ver").textContent);
+
+  /* ── API ── */
+  const api = p => fetch("/api/v1" + p).then(async r => ({ status: r.status, body: await r.json() }));
+  const regs = await api("/entries?category=regulators&jurisdiction=UK");
+  ok("API", "filter by category and jurisdiction", regs.status === 200 && regs.body.total > 0 && regs.body.items.every(e => e.category === "regulators" && e.jurisdiction.id === "UK"), regs.body.total);
+  const srch = await api("/search?q=dpdp");
+  ok("API", "search endpoint", srch.status === 200 && srch.body.results[0] && srch.body.results[0].shortName === "DPDP Act", srch.body.results[0] && srch.body.results[0].shortName);
+  ok("API", "bad category is a 400", (await api("/entries?category=bogus")).status === 400);
+  ok("API", "unknown route is a JSON 404", (await api("/nope")).status === 404);
+
+  /* ── Wrap up ── */
+  await go("#/", 800);
+  ok("Global", "no script errors", errs.length === 0, errs.join(" | "));
+  HTMLAnchorElement.prototype.click = origClick; window.print = origPrint;
+  const fails = T.filter(t => !t.pass);
+  return { total: T.length, passed: T.length - fails.length, failed: fails.map(f => `${f.area} › ${f.name}${f.info ? " [" + f.info + "]" : ""}`) };
+})();

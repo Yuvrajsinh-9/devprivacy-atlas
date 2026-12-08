@@ -1,0 +1,12 @@
+{
+  "name": "devprivacy-atlas-tests",
+  "private": true,
+  "description": "Browser tests for DevPrivacy Atlas. Not part of the site.",
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
