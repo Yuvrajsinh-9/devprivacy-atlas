@@ -438,7 +438,8 @@ window.__siteTests = (async () => {
   ok("Library", "footer version line", $("#ver").textContent === "22 jurisdictions · 85 sources · dataset built 4 Dec 2026", $("#ver").textContent);
 
   /* ── API ── */
-  const api = p => fetch("/api/v1" + p).then(async r => ({ status: r.status, body: await r.json() }));
+  // A network error counts as a failed check (status 0) instead of stopping the whole run.
+  const api = p => fetch("/api/v1" + p).then(async r => ({ status: r.status, body: await r.json() })).catch(e => ({ status: 0, body: { error: e.message, items: [], results: [] } }));
   const regs = await api("/entries?category=regulators&jurisdiction=UK");
   ok("API", "filter by category and jurisdiction", regs.status === 200 && regs.body.total > 0 && regs.body.items.every(e => e.category === "regulators" && e.jurisdiction.id === "UK"), regs.body.total);
   const srch = await api("/search?q=dpdp");
