@@ -595,3 +595,44 @@ tr:last-child td { border-bottom: 0; }
 .ckl-scope { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .ckl-prog strong { font-size: 22px; } .ckl-card-head { flex-wrap: wrap; } }
 @media print { .ckl-card, .ckl-topic { break-inside: avoid; } .ckl-bar { border-color: #999; } .ckl-bar span { background: #333 !important; } }
+
+/* ───────── Calmer reading: folds, capped lists, plain tags ───────── */
+.section { margin-top: 44px; }
+.cite { background: transparent; }
+/* A fold: secondary detail one click away. Its summary names what is inside and how much. */
+details.fold { margin-top: 10px; }
+details.fold > summary.fold-sum { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; color: var(--accent); padding: 4px 0; border-radius: 6px; }
+details.fold > summary.fold-sum::-webkit-details-marker { display: none; }
+details.fold > summary.fold-sum::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 3px 0 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s ease; }
+details.fold[open] > summary.fold-sum::before { transform: rotate(45deg); }
+details.fold > summary.fold-sum:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fold-n { color: var(--ink-3); font-weight: 500; }
+.fold-body { margin-top: 10px; }
+.callout details.fold { margin-top: 4px; }
+.callout .fold-body { margin-top: 4px; }
+/* A whole section that folds: the summary reads as the section heading */
+details.fold-sec > summary.fold-sum { font-family: var(--display); font-size: clamp(19px, 2.2vw, 23px); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+details.fold-sec > summary.fold-sum::before { color: var(--accent); }
+details.fold-sec .fold-n { font-family: var(--sans); font-size: 14px; letter-spacing: 0; }
+/* Long lists: show the first few, then a "Show all / Show older" button. Printing shows everything. */
+@media screen { html:not(.printing) .capped { display: none !important; } }
+.btn.show-more { display: flex; width: fit-content; margin: 16px auto 0; }
+@media (prefers-reduced-motion: reduce) { details.fold > summary.fold-sum::before { transition: none; } }
+/* Topic and area tags read as quiet text, not as buttons */
+.ld-tags { gap: 2px 0; }
+.ld-tag { border: 0; border-radius: 0; padding: 0; font-size: 12px; color: var(--ink-3); background: none; }
+.ld-tag:not(:last-child)::after { content: "·"; margin: 0 6px; color: var(--ink-3); font-weight: 400; }
+.ld-tag.on { background: none; color: var(--accent); font-weight: 600; }
+/* Home hero: two buttons, the rest as links */
+.hero-links { margin: 12px 0 0; color: var(--ink-3); }
+/* Change feed filters: a small label in front of each row */
+.filter-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 14px 0 4px; }
+.filter-k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+#chTypes { margin: 0 0 12px; }
+#chTypes .fold-body { margin-top: 6px; }
+@media (max-width: 640px) {
+  /* Phones: the IT-area filter scrolls sideways in one row, like the law file's "I work on" row */
+  .filter-row .filters { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; }
+  .filter-row .filters::-webkit-scrollbar { display: none; }
+  .filter-row .fchip { flex: none; }
+}

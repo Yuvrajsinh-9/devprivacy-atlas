@@ -60,8 +60,12 @@ window.__siteTests = (async () => {
   /* ── Explorer ── */
   await go("#/", 2500);
   ok("Explorer", "hero links to the checklist", $$(".hero a.btn").some(a => a.getAttribute("href") === "#/checklist"));
+  ok("Explorer", "hero has two buttons; law files and compare stay as links", $$(".hero a.btn").length === 2 && $('.hero a[href="#/?list=laws"]') && $('.hero a[href="#/compare"]'), $$(".hero a.btn").length);
+  const seed = $("#seedNote"), seedFold = seed && seed.querySelector("details.fold");
+  ok("Explorer", "draft notice keeps its facts, with the check details folded", seed && /AI-assisted drafts/.test(seed.textContent) && /Draft · pending review/.test(seed.textContent) && seedFold && !seedFold.open && /source-checked/.test(seedFold.textContent), seed && seed.textContent);
   const cardsN = () => visible("#cards .jcard").length;
   ok("Explorer", "22 country cards", cardsN() === 22, cardsN());
+  ok("Explorer", "country cards show IT facts, not the fine", $$("#cards .jcard").every(c => /Incident clock/.test(c.textContent) && !/Max fine/.test(c.textContent)));
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
   ok("Explorer", "region filter Europe", cardsN() === 3 && $$("#cards .jcard").every(c => c.textContent.includes("Europe")), cardsN());
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
@@ -134,6 +138,17 @@ window.__siteTests = (async () => {
   ok("Profile", "Task checklist link", ckLink && ckLink.getAttribute("href") === "#/checklist?j=DE", ckLink && ckLink.getAttribute("href"));
   $(".review-panel a.primary").click(); await wait(600);
   ok("Profile", "Open law file button", location.hash === A.lawHref(A.byId.DE, A.byId.DE.laws[0]), location.hash);
+  await go("#/j/IN");
+  const foldBy = re => $$("details.fold").find(d => re.test(d.querySelector("summary").textContent));
+  const vlog = foldBy(/Verification log/), srcFold = foldBy(/Sources used on this page/);
+  const inChecks = A.byId.IN.review.checks, inOpen = inChecks.filter(c => c.verdict === "unresolved").length;
+  ok("Profile", "verification log starts folded, with its counts on the button", vlog && !vlog.open && vlog.querySelector("summary").textContent.includes(`${inChecks.length} checks`) && (!inOpen || vlog.querySelector("summary").textContent.includes(`${inOpen} unresolved`)), vlog && vlog.querySelector("summary").textContent);
+  ok("Profile", "sources start folded, with their count on the button", srcFold && !srcFold.open && srcFold.querySelector("summary").textContent.includes(String(srcFold.querySelectorAll("tbody tr").length)), srcFold && srcFold.querySelector("summary").textContent);
+  ok("Profile", "What IT builds boxes stay open without a tag row", $$(".req .it-do").length > 5 && !$(".req .it-do .ld-tags"));
+  window.dispatchEvent(new Event("beforeprint"));
+  ok("Print", "printing opens every folded section", $$("details.fold").length > 0 && $$("details.fold").every(d => d.open));
+  window.dispatchEvent(new Event("afterprint"));
+  ok("Print", "after printing the folds close again", vlog && !vlog.open && !srcFold.open);
   await go("#/j/ZZ");
   ok("Profile", "unknown country message", /Unknown jurisdiction/.test($("#app").textContent));
   await go("#/j/US-CA");
@@ -310,6 +325,16 @@ window.__siteTests = (async () => {
 
   /* ── Change feed ── */
   await go("#/changes");
+  const pastVis = () => visible("#tlPast .tl-item").length, pastAll = $$("#tlPast .tl-item").length;
+  const more = () => $("#tlMore");
+  ok("Change feed", "IT area filter comes first; type filter folded", $("#chA") && $("#chTypes") && ($("#chA").compareDocumentPosition($("#chTypes")) & Node.DOCUMENT_POSITION_FOLLOWING) && !$("#chTypes").open);
+  ok("Change feed", "older changes start folded", pastVis() === 10 && more() && !more().hidden && more().textContent.includes(`Show ${pastAll - 10} older`), `${pastVis()} ${more() && more().textContent}`);
+  $('#chA [data-a="security"]').click(); await wait(80);
+  const matchPast = $$("#tlPast .tl-item").filter(x => !x.hidden).length;
+  ok("Change feed", "older count follows the filter", matchPast > 10 ? pastVis() === 10 && more().textContent.includes(`Show ${matchPast - 10} older`) : pastVis() === matchPast && more().hidden, `${matchPast} ${more() && more().textContent}`);
+  $('#chA [data-a="security"]').click(); await wait(80);
+  if (more()) more().click(); await wait(80);
+  ok("Change feed", "Show older reveals every past change", pastVis() === pastAll && more() && more().hidden, pastVis());
   const items = () => visible(".tl-item").length;
   const allItems = items();
   $('#chF [data-k="rules"]').click(); await wait(80);
@@ -331,6 +356,7 @@ window.__siteTests = (async () => {
   ok("Change feed", "upcoming count follows the filter", $("#app h2 .chip") && +$("#app h2 .chip").textContent === visible("#tlUp .tl-item").length, $("#app h2 .chip") && $("#app h2 .chip").textContent);
   await go("#/"); await go("#/changes");
   ok("Change feed", "filter is kept when you come back, with a visible Clear", pressedOf("#chF")[0] === "proposal" && !$("#chClear").hidden && /Showing/.test($("#chCount").textContent), pressedOf("#chF"));
+  ok("Change feed", "an active type filter keeps its fold open", $("#chTypes") && $("#chTypes").open);
   $("#chClear").click(); await wait(80);
   ok("Change feed", "Clear brings back every change", items() === allItems, items());
 
@@ -342,6 +368,8 @@ window.__siteTests = (async () => {
   /* ── Law file ── */
   await go("#/law/IN/dpdp-act", 900);
   ok("Law file", "renders with cards and checklist", $$(".ld-card").length === 14 && $$(".ld-ck").length === 44);
+  const ckFold = () => $("#ldCkFold");
+  ok("Law file", "IT checklist starts folded, with its count on the button", ckFold() && !ckFold().open && /\d+ of \d+ done/.test(ckFold().querySelector("summary").textContent), ckFold() && ckFold().querySelector("summary").textContent);
   const offN = () => $$(".ld-card.ld-off").length;
   $('.ld-uses [data-use="security"]').click(); await wait(100);
   ok("Law file", "'I work on' filter dims other cards", offN() > 0, offN());
@@ -351,6 +379,7 @@ window.__siteTests = (async () => {
   const origScrollTo = window.scrollTo; let scrolledTo = null; window.scrollTo = (o) => { scrolledTo = o; };
   const y0 = scrollY; $('.ld-toc a[data-sec="checklist"]').click(); await wait(100); window.scrollTo = origScrollTo;
   ok("Law file", "contents link scrolls to its section", scrolledTo && scrolledTo.top > y0 + 300, JSON.stringify(scrolledTo));
+  ok("Law file", "contents link opens the folded checklist", ckFold() && ckFold().open);
   window.dispatchEvent(new Event("scroll")); await wait(100);
   ok("Law file", "reading progress bar moves", parseFloat($("#ldBar").style.width || getComputedStyle($("#ldBar")).width) > 0, $("#ldBar").style.cssText);
   const cb = $(".ld-check input"); const cnt0 = $("#ldCount").textContent; cb.click(); await wait(50);
@@ -401,8 +430,18 @@ window.__siteTests = (async () => {
   ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
   ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,85", stats().join(","));
   ok("Library", "draft-content callout shown", /AI-assisted drafts/.test(text(".lib-global")));
+  const libFold = $(".lib-global details.fold");
+  ok("Library", "draft warning stays visible; source note and flag counts fold", /AI-assisted drafts/.test(text(".lib-global-lead")) && libFold && !libFold.open && /retrieval date/.test(libFold.textContent) && !$(".lib-global button.fchip"), text(".lib-global-lead"));
+  ok("Library", "no duplicate category buttons in the hero", !$(".lib-hero-cats"));
+  const visIn = el => el ? [...el.querySelectorAll(".lib-card")].filter(c => c.offsetParent !== null).length : -1;
+  const lawsSec = () => $$(".lib-section").find(s => s.querySelector(".lib-card.cat-laws"));
+  ok("Library", "each section shows 6 cards, then Show all", await until(() => settled() && $$(".lib-section").length === 4 && $$(".lib-section").every(s => visIn(s) === Math.min(6, s.querySelectorAll(".lib-card").length)) && /Show all 58/.test(lawsSec().querySelector(".show-more").textContent)), $$(".lib-section").map(visIn).join(","));
+  ok("Library", "category marker hidden inside its own section", getComputedStyle($(".lib-section .lib-card .lib-cat")).display === "none");
+  const showLaws = lawsSec() && lawsSec().querySelector(".show-more"); if (showLaws) showLaws.click();
+  ok("Library", "Show all reveals the whole section", await until(() => visIn(lawsSec()) === 58 && !lawsSec().querySelector(".show-more")), visIn(lawsSec()));
   const lawsTab = $$(".lib-tab").find(t => t.textContent.includes("Laws")); if (lawsTab) lawsTab.click();
   ok("Library", "Laws tab shows only laws", await until(() => /^58 entries/.test(count()) && settled() && cards().length > 0 && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws")), count() + " " + location.hash);
+  ok("Library", "a new filter resets Show all (12 cards in one category)", await until(() => visIn($(".lib-section")) === 12 && /Show all 58/.test(text(".lib-section .show-more"))), visIn($(".lib-section")));
   const navLib = $('nav.main a[data-nav="library"]'); if (navLib) navLib.click();
   ok("Library", "nav link resets the filters", await until(() => /^126 entries/.test(count()) && settled() && location.hash === "#/library"), count() + " " + location.hash);
   await go("#/library?cat=laws&j=IN", 50);

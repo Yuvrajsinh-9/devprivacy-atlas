@@ -99,7 +99,8 @@
         <div class="eyebrow">Privacy law for software, IT &amp; corporate teams</div>
         <h1>Privacy law, translated into engineering work.</h1>
         <p class="lead">Laws, privacy documents, regulators and deadlines for ${A.J.length} jurisdictions, mapped to what developers, cloud, data, security and internal IT teams have to build. Every requirement links to its official source, shows its source tier, and carries a review date.</p>
-        <div class="btn-row"><a class="btn primary" href="#/starter">Check which laws reach your product →</a><a class="btn" href="#/checklist">Build a task checklist</a><a class="btn" href="#/?list=laws">Browse law files</a><a class="btn" href="#/compare">Compare jurisdictions</a></div>
+        <div class="btn-row"><a class="btn primary" href="#/starter">Check which laws reach your product →</a><a class="btn" href="#/checklist">Build a task checklist</a></div>
+        <p class="small hero-links">Or <a href="#/?list=laws">browse law files</a> · <a href="#/compare">compare jurisdictions</a></p>
       </div>
       <div class="stats">
         <div class="stat"><div class="n">${A.J.length}</div><div class="l">Jurisdictions (incl. 5 US states)</div></div>
@@ -109,7 +110,8 @@
       </div>
     </section>
 
-    <div class="callout warn section" style="margin-top:24px">${icon.warn}<div><strong>Seed dataset — not yet legally reviewed.</strong> All ${A.J.length} records are AI-assisted drafts built from the source registry (${t1} Tier-1 legal sources). On ${fmtDate(A.VERIFY_DATE)} ${checks.length} flagged facts were source-checked against official sources (${checks.filter(c => c.verdict === "corrected").length} corrected, ${checks.filter(c => c.verdict === "unresolved").length} still open — see each country's verification log). Records stay <em>Draft · pending review</em> until a legal researcher signs them off.</div></div>
+    <div class="callout warn section" id="seedNote" style="margin-top:24px">${icon.warn}<div><strong>Seed dataset — not yet legally reviewed.</strong> All ${A.J.length} records are AI-assisted drafts and stay <em>Draft · pending review</em> until a legal researcher signs them off.
+      <details class="fold"><summary class="fold-sum">How the drafts were checked</summary><div class="fold-body">They were built from the source registry (${t1} Tier-1 legal sources). On ${fmtDate(A.VERIFY_DATE)} ${checks.length} flagged facts were source-checked against official sources (${checks.filter(c => c.verdict === "corrected").length} corrected, ${checks.filter(c => c.verdict === "unresolved").length} still open — see each country's verification log).</div></details></div></div>
 
     <section class="section">
       <div class="section-head"><h2>Global explorer</h2>
@@ -253,7 +255,7 @@
     return `<a class="card jcard" href="#/j/${j.id}">
       <div class="top"><span class="fl">${j.flag}</span><div><div class="nm">${esc(jname(j))}</div><div class="small muted">${esc(j.region)}</div></div><span style="margin-left:auto">${statusChip(j.status)}</span></div>
       <div class="hl">${esc(j.headline)}</div>
-      <dl class="facts"><dt>Incident clock</dt><dd>${esc(j.q.breach)}</dd><dt>DSAR deadline</dt><dd>${esc(j.q.dsr)}</dd><dt>Transfers</dt><dd>${esc(j.q.transfers)}</dd><dt>Max fine</dt><dd>${esc(j.q.fine)}</dd></dl>
+      <dl class="facts"><dt>Incident clock</dt><dd>${esc(j.q.breach)}</dd><dt>DSAR deadline</dt><dd>${esc(j.q.dsr)}</dd><dt>Transfers</dt><dd>${esc(j.q.transfers)}</dd></dl>
       <div class="foot"><span>${reviewChip(j.review)}</span><span>Review due ${fmtDate(j.review.nextDue)}</span></div>
     </a>`;
   }
@@ -273,12 +275,12 @@
     const tierCount = [1, 2, 3, 4].map(t => srcs.filter(s => s.tier === t).length);
     const futureEv = j.timeline.filter(e => e.date > TODAY);
 
-    const useLabel = Object.fromEntries((A.IT_USES || []).map(u => [u.id, u.label]));
     const itDo = (key) => {
       const m = A.IT_TASKS && A.IT_TASKS[key];
       if (!m || !m.tasks.length) return "";
-      return `<div class="it-do"><div class="k">What IT builds</div><ul>${m.tasks.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="ld-tags">${m.uses.map(u => `<span class="ld-tag">${esc(useLabel[u] || u)}</span>`).join("")}</div></div>`;
+      return `<div class="it-do"><div class="k">What IT builds</div><ul>${m.tasks.slice(0, 2).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
     };
+    const checks = j.review.checks || [], unresolved = checks.filter(c => c.verdict === "unresolved").length;
     const reqRows = A.TOPICS.filter(t => t.key !== "scope").map(t => {
       const { value, inherited } = A.topic(j, t.key);
       let body;
@@ -365,17 +367,18 @@
 
     ${(j.related || []).length ? `<section class="section"><h2>Related instruments</h2><div class="grid c2">${j.related.map(r => { const o = A.byId[r.id]; return o ? `<a class="card pad" style="text-decoration:none;color:inherit" href="#/j/${o.id}"><strong>${o.flag} ${esc(jname(o))}</strong><p class="small ink2" style="margin:4px 0 0">${esc(r.rel)}</p></a>` : ""; }).join("")}</div></section>` : ""}
 
-    ${(j.review.checks || []).length ? `<section class="section">
-      <div class="section-head"><h2>Verification log</h2><span class="small muted">Source-checked ${fmtDate(j.review.sourceChecked)} · automated research, not a legal review</span></div>
+    ${checks.length ? `<section class="section"><details class="fold fold-sec">
+      <summary class="fold-sum">Verification log <span class="fold-n">· ${checks.length} check${checks.length === 1 ? "" : "s"}${unresolved ? ` · ${unresolved} unresolved` : ""}</span></summary>
+      <div class="fold-body"><p class="small muted">Source-checked ${fmtDate(j.review.sourceChecked)} · automated research, not a legal review</p>
       <div class="table-wrap"><table><thead><tr><th>Result</th><th>Claim checked</th><th>Finding</th><th>Evidence</th></tr></thead>
-      <tbody>${j.review.checks.map(c => `<tr><td>${c.verdict === "confirmed" ? `<span class="chip tone-ok">Confirmed</span>` : c.verdict === "corrected" ? `<span class="chip tone-info">Corrected</span>` : `<span class="chip tone-warn">Unresolved</span>`}</td><td class="small">${esc(c.claim)}</td><td class="small">${esc(c.fact)}</td><td class="small" style="white-space:nowrap"><a href="${esc(c.url)}" target="_blank" rel="noopener">${c.official ? "Official source" : "Secondary source"} ↗</a></td></tr>`).join("")}</tbody></table></div>
-    </section>` : ""}
+      <tbody>${checks.map(c => `<tr><td>${c.verdict === "confirmed" ? `<span class="chip tone-ok">Confirmed</span>` : c.verdict === "corrected" ? `<span class="chip tone-info">Corrected</span>` : `<span class="chip tone-warn">Unresolved</span>`}</td><td class="small">${esc(c.claim)}</td><td class="small">${esc(c.fact)}</td><td class="small" style="white-space:nowrap"><a href="${esc(c.url)}" target="_blank" rel="noopener">${c.official ? "Official source" : "Secondary source"} ↗</a></td></tr>`).join("")}</tbody></table></div></div>
+    </details></section>` : ""}
 
-    <section class="section">
-      <h2>Sources used on this page</h2>
-      <div class="table-wrap"><table><thead><tr><th>Tier</th><th>Source</th><th>Publisher</th><th>Evidence snapshot</th></tr></thead>
-      <tbody>${srcs.sort((a, b) => a.tier - b.tier).map(s => `<tr><td><span class="cite" style="padding-right:2px"><span class="tier tier-${s.tier}">T${s.tier}</span></span></td><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td class="small">${esc(s.publisher)}</td><td class="small muted">${s.sha256 ? `<span class="mono">${esc(s.sha256.slice(0, 12))}…</span>` : "Not captured yet"}</td></tr>`).join("")}</tbody></table></div>
-    </section>`;
+    <section class="section"><details class="fold fold-sec">
+      <summary class="fold-sum">Sources used on this page <span class="fold-n">· ${srcs.length}</span></summary>
+      <div class="fold-body"><div class="table-wrap"><table><thead><tr><th>Tier</th><th>Source</th><th>Publisher</th><th>Evidence snapshot</th></tr></thead>
+      <tbody>${srcs.sort((a, b) => a.tier - b.tier).map(s => `<tr><td><span class="cite" style="padding-right:2px"><span class="tier tier-${s.tier}">T${s.tier}</span></span></td><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td><td class="small">${esc(s.publisher)}</td><td class="small muted">${s.sha256 ? `<span class="mono">${esc(s.sha256.slice(0, 12))}…</span>` : "Not captured yet"}</td></tr>`).join("")}</tbody></table></div></div>
+    </details></section>`;
   };
   view.country.after = function (id) {
     const j = A.byId[id]; if (!j) return;
@@ -564,7 +567,7 @@
   };
 
   /* Change feed */
-  let chKind = "all", chArea = "all";
+  let chKind = "all", chArea = "all", chOlder = false; // chOlder: "Show older changes" was clicked
   // Which part of an IT estate a change touches — keyword match on the event title and note.
   const IT_AREAS = [
     { id: "tracking", label: "Cookies & tracking", re: /cookie|tracking|eprivacy|tdddg|ttdsg|pecr|opt-out|direct marketing|external-transmission|geolocation/i },
@@ -593,19 +596,26 @@
     ev.forEach(e => areasOf(e).forEach(a => { areaCount[a.id] = (areaCount[a.id] || 0) + 1; }));
     const item = (e) => { const ar = areasOf(e); return `<div class="tl-item ${e.date > TODAY ? "future" : ""}" data-k="${e.kind}" data-a="${ar.map(a => a.id).join(" ")}"><div class="tl-date">${fmtDate(e.date)} · ${esc(A.EVENT_KINDS[e.kind] || e.kind)}</div><div class="tl-title"><a href="#/j/${e.j.id}" style="text-decoration:none">${e.j.flag} ${esc(jname(e.j))}</a> — ${esc(e.title)}</div>${e.note ? `<div class="small muted">${esc(e.note)}</div>` : ""}${ar.length ? `<div class="ld-tags ev-areas">${ar.map(a => `<span class="ld-tag">${esc(a.label)}</span>`).join("")}</div>` : ""}<div style="margin-top:4px">${cite({ src: e.src, pin: "" })}</div></div>`; };
     return `<div class="eyebrow">Change feed</div><h1>What changed, what's coming</h1>
-      <p class="ink2">New laws, amendments, rules, guidance and go-live dates that can change what your systems must do, tagged by the IT area they touch. In production this feed is fed by the monitoring pipeline and only shows reviewer-approved changes.</p>
-      <div class="filters" id="chF" style="margin:14px 0 8px">${["all", ...Object.keys(A.EVENT_KINDS)].map(k => `<button class="fchip" aria-pressed="${chKind === k}" data-k="${k}">${k === "all" ? "All types" : esc(A.EVENT_KINDS[k])}</button>`).join("")}</div>
-      <div class="filters" id="chA" style="margin:0 0 14px">${[{ id: "all", label: "All IT areas" }, ...IT_AREAS, PROGRAM].filter(a => a.id === "all" || areaCount[a.id]).map(a => `<button class="fchip" aria-pressed="${chArea === a.id}" data-a="${a.id}">${esc(a.label)}${a.id === "all" ? "" : ` <span class="muted">${areaCount[a.id]}</span>`}</button>`).join("")}</div>
+      <p class="ink2" style="max-width:75ch">New laws, amendments, rules, guidance and go-live dates that can change what your systems must do, tagged by the IT area they touch. In production this feed is fed by the monitoring pipeline and only shows reviewer-approved changes.</p>
+      <div class="filter-row"><span class="filter-k">IT area</span><div class="filters" id="chA">${[{ id: "all", label: "All IT areas" }, ...IT_AREAS, PROGRAM].filter(a => a.id === "all" || areaCount[a.id]).map(a => `<button class="fchip" aria-pressed="${chArea === a.id}" data-a="${a.id}">${esc(a.label)}${a.id === "all" ? "" : ` <span class="muted">${areaCount[a.id]}</span>`}</button>`).join("")}</div></div>
+      <details class="fold" id="chTypes" ${chKind !== "all" ? "open" : ""}><summary class="fold-sum">Filter by type of change</summary><div class="fold-body"><div class="filters" id="chF">${["all", ...Object.keys(A.EVENT_KINDS)].map(k => `<button class="fchip" aria-pressed="${chKind === k}" data-k="${k}">${k === "all" ? "All types" : esc(A.EVENT_KINDS[k])}</button>`).join("")}</div></div></details>
       <div class="ch-status" id="chStatus" aria-live="polite"><span class="small muted" id="chCount"></span><button class="btn sm" id="chClear" data-clear hidden>Clear filters</button></div>
       <div class="grid c2" style="align-items:start">
         <div class="card pad"><h2>Upcoming <span class="chip tone-warn" id="upN">${up.length}</span></h2><div class="timeline" id="tlUp">${up.map(item).join("") || `<p class="muted">Nothing scheduled.</p>`}</div><p class="muted small" id="upNone" hidden>No upcoming changes match these filters.</p></div>
-        <div class="card pad"><h2>Recent & historical <span class="chip tone-muted" id="pastN">${past.length}</span></h2><div class="timeline" id="tlPast">${past.map(item).join("")}</div><p class="muted small" id="pastNone" hidden>No past changes match these filters.</p></div>
+        <div class="card pad"><h2>Recent & historical <span class="chip tone-muted" id="pastN">${past.length}</span></h2><div class="timeline" id="tlPast">${past.map(item).join("")}</div><p class="muted small" id="pastNone" hidden>No past changes match these filters.</p><button class="btn sm show-more" id="tlMore" hidden></button></div>
       </div>`;
   };
+  const PAST_CAP = 10;
   view.changes.after = function () {
     const all = $$(".tl-item");
     const apply = () => {
       all.forEach(x => { x.hidden = !((chKind === "all" || x.dataset.k === chKind) && (chArea === "all" || x.dataset.a.split(" ").includes(chArea))); });
+      // Past changes: the 10 latest that match, then "Show N older changes" (remembered while you browse).
+      const pastMatch = $$("#tlPast .tl-item").filter(x => !x.hidden);
+      $$("#tlPast .tl-item").forEach(x => x.classList.toggle("capped", !x.hidden && !chOlder && pastMatch.indexOf(x) >= PAST_CAP));
+      const older = chOlder ? 0 : Math.max(0, pastMatch.length - PAST_CAP);
+      $("#tlMore").hidden = !older;
+      $("#tlMore").textContent = `Show ${older} older change${older === 1 ? "" : "s"}`;
       const shown = (sel) => $$(sel + " .tl-item").filter(x => !x.hidden).length;
       const upAll = $$("#tlUp .tl-item").length, nUp = shown("#tlUp"), nPast = shown("#tlPast");
       $("#upN").textContent = nUp; $("#pastN").textContent = nPast;
@@ -617,6 +627,7 @@
     chipFilter($("#chF"), "k", "all", v => { chKind = v; apply(); });
     chipFilter($("#chA"), "a", "all", v => { chArea = v; apply(); });
     $("#chClear").addEventListener("click", () => { chKind = "all"; chArea = "all"; setChips($("#chF"), "k", "all"); setChips($("#chA"), "a", "all"); apply(); });
+    $("#tlMore").addEventListener("click", () => { chOlder = true; apply(); });
     apply();
   };
 

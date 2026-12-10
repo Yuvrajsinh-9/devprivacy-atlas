@@ -7,6 +7,8 @@ import { CATEGORY_META, FLAG_LABELS, plural, TYPE_LABELS, TYPES_BY_CATEGORY } fr
 import { replaceHash } from "../lib/router.js";
 
 const CATS = ["laws", "regulators", "data-privacy", "compliance"];
+// Long sections show their first cards, then "Show all" (6 per section when all categories show, 12 in one).
+const CAP_ALL = 6, CAP_ONE = 12;
 
 /** Filters live in the address (#/library?cat=laws&j=IN&q=breach) so any view can be shared. */
 function readFilters(q) {
@@ -62,6 +64,11 @@ export default function LibraryPage({ route }) {
   const items = (res.data && res.data.items) || [];
   const meta = window.ATLAS && window.ATLAS.meta;
   const active = !!(f.cat || f.j || f.type || f.q || f.flagged);
+  // Sections opened with "Show all", for the current filters only: a new filter starts capped again.
+  const [shown, setShown] = useState({ key: "", ids: [] });
+  const filterKey = toHash(f);
+  const open = shown.key === filterKey ? shown.ids : [];
+  const cap = f.cat ? CAP_ONE : CAP_ALL;
   const reset = () => { setText(""); setF({ cat: "", type: "", j: "", q: "", flagged: false }); };
 
   // Group by category when showing all categories, so the page reads as sections.
@@ -74,18 +81,6 @@ export default function LibraryPage({ route }) {
           <div className="eyebrow">Knowledge library</div>
           <h1>Every act, regulator and privacy rule, with its source</h1>
           <p className="lead">Laws, regulators, data-privacy topics and compliance duties from the knowledge base, each with jurisdiction, year enacted, a summary, key obligations for companies and an official citation.</p>
-          <div className="lib-hero-cats">
-            {CATS.map(id => {
-              const c = (cats.data || []).find(x => x.id === id);
-              return (
-                <button key={id} type="button" className={`lib-hero-cat cat-${id}`} aria-pressed={f.cat === id} onClick={() => set({ cat: f.cat === id ? "" : id, type: "" })}>
-                  <span className="ico" aria-hidden="true">{CATEGORY_META[id].icon}</span>
-                  <span className="n">{c ? c.count : "–"}</span>
-                  <span className="l">{CATEGORY_META[id].label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
         <div className="stats">
           <div className="stat"><div className="n">{total || "–"}</div><div className="l">entries in the library</div></div>
@@ -99,15 +94,23 @@ export default function LibraryPage({ route }) {
         <div className="callout warn lib-global" role="note">
           <span className="ico" aria-hidden="true">⚑</span>
           <div>
-            <strong>Draft content, flagged where it's unclear.</strong>{" "}
-            {flags.data.global.map(g => g.message).join(" ")}{" "}
-            Entries with an ambiguous date or scope, a missing source or an unresolved fact carry a ⚑ flag instead of a guess.
-            <div className="lib-global-row">
-              <button type="button" className="fchip" aria-pressed={f.flagged} onClick={() => set({ flagged: !f.flagged })}>⚑ Only entries that need checking</button>
-              {Object.entries(flags.data.counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([code, n]) => (
-                <span key={code} className="lib-mini">{FLAG_LABELS[code] || code} · {n}</span>
-              ))}
-            </div>
+            {/* The warnings stay in view; the source note and the flag counts fold. Same text as before, regrouped. */}
+            <p className="lib-global-lead">
+              <strong>Draft content, flagged where it's unclear.</strong>{" "}
+              {flags.data.global.filter(g => g.severity === "warn").map(g => g.message).join(" ")}
+            </p>
+            <details className="fold">
+              <summary className="fold-sum">Source note and flag counts</summary>
+              <div className="fold-body">
+                {flags.data.global.filter(g => g.severity !== "warn").map(g => g.message).join(" ")}{" "}
+                Entries with an ambiguous date or scope, a missing source or an unresolved fact carry a ⚑ flag instead of a guess. Use “⚑ Needs checking” below to list them.
+                <div className="lib-global-row">
+                  {Object.entries(flags.data.counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([code, n]) => (
+                    <span key={code} className="lib-mini">{FLAG_LABELS[code] || code} · {n}</span>
+                  ))}
+                </div>
+              </div>
+            </details>
           </div>
         </div>
       )}
@@ -185,9 +188,14 @@ export default function LibraryPage({ route }) {
                   <span className="muted small">{((cats.data || []).find(c => c.id === s.id) || {}).description}</span>
                 </div>
               )}
-              <div className="lib-grid">
+              <div className={"lib-grid" + (!open.includes(s.id) && s.items.length > cap ? ` cap-${cap}` : "")}>
                 {s.items.map(e => <EntryCard key={e.id} entry={e} jurisdiction={f.j} />)}
               </div>
+              {!open.includes(s.id) && s.items.length > cap && (
+                <button type="button" className="btn show-more" onClick={() => setShown({ key: filterKey, ids: [...open, s.id] })}>
+                  Show all {plural(s.items.length, CATEGORY_META[s.id].noun)}
+                </button>
+              )}
             </section>
           ))}
       </div>

@@ -26,6 +26,24 @@ export default function App() {
   };
   useEffect(start, []);
 
+  // Printing shows everything: open every folded section and uncap long lists, then restore.
+  useEffect(() => {
+    let opened = [];
+    const before = () => {
+      document.documentElement.classList.add("printing");
+      opened = [...document.querySelectorAll("details.fold:not([open])")];
+      opened.forEach(d => { d.open = true; });
+    };
+    const after = () => {
+      document.documentElement.classList.remove("printing");
+      opened.forEach(d => { d.open = false; });
+      opened = [];
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };
+  }, []);
+
   // Scroll to the top when the page (not just its query string) changes, as before.
   useLayoutEffect(() => {
     if (boot.status !== "ready") return;

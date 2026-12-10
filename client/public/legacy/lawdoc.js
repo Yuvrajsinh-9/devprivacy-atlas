@@ -301,11 +301,13 @@
 
         ${m.work.length ? `<section class="ld-sec" id="checklist">
           <div class="ld-num reveal">${pad(secs, "checklist")}</div>
-          <div class="section-head reveal"><h2 style="margin:0">Your IT checklist</h2><span class="small muted" id="ldCount"></span></div>
-          <p class="small muted reveal">Ticks are saved in this browser only. Filtered by the area you picked above.</p>
-          <div class="card ld-check reveal">
-            ${tasksAll.map(t => `<label class="ld-ck" data-uses="${t.uses.join(" ")}"><input type="checkbox" data-id="${t.id}" ${done.includes(t.id) ? "checked" : ""}><span><span class="ld-ck-topic">${esc(t.topic)}</span>${esc(t.task)}</span></label>`).join("")}
-          </div>
+          <h2 class="reveal">Your IT checklist</h2>
+          <p class="small muted reveal">The tasks from the cards above, to tick off. Ticks are saved in this browser only. Filtered by the area you picked above.</p>
+          <details class="fold reveal" id="ldCkFold"><summary class="fold-sum">Show the checklist <span class="fold-n" id="ldCount"></span></summary><div class="fold-body">
+            <div class="card ld-check">
+              ${tasksAll.map(t => `<label class="ld-ck" data-uses="${t.uses.join(" ")}"><input type="checkbox" data-id="${t.id}" ${done.includes(t.id) ? "checked" : ""}><span><span class="ld-ck-topic">${esc(t.topic)}</span>${esc(t.task)}</span></label>`).join("")}
+            </div>
+          </div></details>
           <div class="btn-row no-print" style="margin-top:10px"><button class="btn sm" id="ldCsv">Download checklist (CSV)</button></div>
         </section>` : ""}
 
@@ -365,6 +367,7 @@
     $(".ld-toc").addEventListener("click", e => {
       const a = e.target.closest("a[data-sec]"); if (!a) return;
       e.preventDefault();
+      if (a.dataset.sec === "checklist" && $("#ldCkFold")) $("#ldCkFold").open = true; // the checklist is folded; its contents link opens it
       const t = document.getElementById(a.dataset.sec);
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 90, behavior: reduced ? "auto" : "smooth" });
     });
@@ -383,7 +386,7 @@
     const count = () => {
       const el = $("#ldCount"); if (!el) return;
       const vis = $$(".ld-ck:not(.ld-off) input");
-      el.textContent = `${vis.filter(i => i.checked).length} of ${vis.length} done`;
+      el.textContent = `· ${vis.filter(i => i.checked).length} of ${vis.length} done`;
     };
     const ck = $(".ld-check");
     if (ck) ck.addEventListener("change", () => { store.set(key, $$(".ld-check input:checked").map(i => i.dataset.id)); count(); });
