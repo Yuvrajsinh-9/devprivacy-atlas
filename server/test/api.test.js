@@ -109,6 +109,6 @@ test("a URL with broken encoding is a JSON 400, not a server error", async () =>
 test("dataset serves the full records the existing pages use", async () => {
   const { body } = await get("/dataset");
   assert.equal(body.J.length, 22);
-  assert.equal(Object.keys(body.SOURCES).length, 87);
+  assert.equal(Object.keys(body.SOURCES).length, 89);
   assert.ok(body.TOPICS && body.VERIFY && body.GRID);
 });

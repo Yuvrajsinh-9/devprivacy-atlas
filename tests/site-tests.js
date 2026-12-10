@@ -425,13 +425,13 @@ window.__siteTests = (async () => {
   const stats = () => $$(".lib-hero .stat .n").map(n => n.textContent);
   const settled = () => !$(".lib-results.is-stale") && !$(".lib-skel") && !$(".lib-page-skel");
   await go("#/library", 50);
-  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,87" && $(".lib-global"));
+  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,89" && $(".lib-global"));
   ok("Library", "page renders with its title", $("#app h1") && document.title === "Library · DevPrivacy Atlas", document.title);
   ok("Library", "nav link is active", $('nav.main a[data-nav="library"].active'));
   ok("Library", "lists all 126 entries", /^126 entries/.test(count()), count());
   ok("Library", "four category sections", $$(".lib-section").length === 4, $$(".lib-section").length);
   ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
-  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,87", stats().join(","));
+  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,89", stats().join(","));
   ok("Library", "draft-content callout shown", /AI-assisted drafts/.test(text(".lib-global")));
   const libFold = $(".lib-global details.fold");
   ok("Library", "draft warning stays visible; source note and flag counts fold", /AI-assisted drafts/.test(text(".lib-global-lead")) && libFold && !libFold.open && /retrieval date/.test(libFold.textContent) && !$(".lib-global button.fchip"), text(".lib-global-lead"));
@@ -502,7 +502,7 @@ window.__siteTests = (async () => {
   const libRow = $$("#qres a").slice(-1)[0];
   ok("Library", "header search offers a library search", libRow && libRow.getAttribute("href") === "#/library?q=gdpr", libRow && libRow.getAttribute("href"));
   q.value = ""; q.dispatchEvent(new Event("input"));
-  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 87 sources · dataset built 10 Dec 2026", text("#ver"));
+  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 89 sources · dataset built 10 Dec 2026", text("#ver"));
 
   /* ── API ── */
   // A network error counts as a failed check (status 0) instead of stopping the whole run.

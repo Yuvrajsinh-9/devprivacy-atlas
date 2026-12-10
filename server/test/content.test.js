@@ -115,3 +115,27 @@ test("Nigeria GAID: dated from issuance, and the secondary-only 19 Sept 2025 dat
   assert.equal(e.dates.effective, "2025-03-20");
   assert.match(e.summary, /Some secondary sources give 19 September 2025/);
 });
+
+const atlas = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "atlas.json"), "utf8"));
+const jur = id => atlas.J.find(j => j.id === id);
+
+test("HIPAA: the Nov 2026 Privacy Rule amendments (15-day access from 19 July 2027) are recorded and cited", () => {
+  const e = entry("law-us-hipaa");
+  assert.match(e.summary, /19 November 2026/);
+  assert.match(e.summary, /15 calendar days/);
+  assert.match(e.summary, /19 July 2027/);
+  const rights = jur("US").topics.rightsNote.text;
+  assert.match(rights, /30 days/);
+  assert.match(rights, /15 calendar days from 19 July 2027/);
+  const tl = jur("US").timeline.filter(t => t.src === "us-hipaa-2026").map(t => t.date).sort();
+  assert.deepEqual(tl, ["2026-11-19", "2027-01-19", "2027-07-19"]);
+  assert.equal(atlas.SOURCES["us-hipaa-2026"].tier, 1);
+});
+
+test("India: the DPDP (Removal of Difficulties) Order, 2026 is on the timeline with its official source", () => {
+  const ev = jur("IN").timeline.find(t => t.src === "in-dpdp-rdo-2026");
+  assert.ok(ev, "timeline event");
+  assert.equal(ev.date, "2026-10-06");
+  assert.match(ev.title, /Removal of Difficulties\) Order, 2026/);
+  assert.equal(atlas.SOURCES["in-dpdp-rdo-2026"].tier, 1);
+});

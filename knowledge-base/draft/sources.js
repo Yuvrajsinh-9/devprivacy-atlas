@@ -50,12 +50,14 @@ ATLAS.TIERS = {
     S("in-dpdp", 1, "Ministry of Electronics & IT (MeitY)", "Digital Personal Data Protection Act, 2023 (No. 22 of 2023) and DPDP Rules, 2025", "https://www.meity.gov.in/data-protection-framework"),
     S("in-indiacode", 1, "India Code (Legislative Department)", "India Code — central Acts repository", "https://www.indiacode.nic.in/"),
     S("in-gazette", 1, "Gazette of India", "e-Gazette of India — notifications of DPDP Rules, 2025", "https://egazette.gov.in/"),
+    S("in-dpdp-rdo-2026", 1, "Gazette of India (copy on dpbi.gov.in)", "Digital Personal Data Protection (Removal of Difficulties) Order, 2026 — S.O. 5458(E)", "https://dpbi.gov.in/wp-content/uploads/2026/11/1791395303509.pdf"),
     S("in-rbi", 2, "Reserve Bank of India", "RBI directions incl. storage of payment system data", "https://www.rbi.org.in/"),
 
     // ── United States (federal)
     S("us-ftc", 2, "Federal Trade Commission", "FTC privacy and security business guidance", "https://www.ftc.gov/business-guidance/privacy-security"),
     S("us-coppa", 1, "eCFR", "16 CFR Part 312 — Children's Online Privacy Protection Rule", "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312"),
     S("us-hipaa", 2, "U.S. Department of Health & Human Services", "HIPAA for professionals", "https://www.hhs.gov/hipaa/for-professionals/index.html"),
+    S("us-hipaa-2026", 1, "Federal Register", "HIPAA Privacy Rule: Changes To Support Coordinated Care and Individual Engagement (91 FR 74848, 19 Nov 2026)", "https://www.federalregister.gov/documents/2026/11/19/2026-23429/hipaa-privacy-rule-changes-to-support-coordinated-care-and-individual-engagement-and-reduce"),
     S("us-glba", 2, "Federal Trade Commission", "Gramm-Leach-Bliley Act guidance", "https://www.ftc.gov/business-guidance/privacy-security/gramm-leach-bliley-act"),
     S("us-doj-dsp", 1, "eCFR", "28 CFR Part 202 — Access to U.S. sensitive personal data by countries of concern (DOJ Data Security Program)", "https://www.ecfr.gov/current/title-28/chapter-I/part-202"),
 

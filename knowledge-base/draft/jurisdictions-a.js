@@ -244,6 +244,7 @@ ATLAS.RIGHTS = {
       E("2025-01-03", "proposal", "Draft DPDP Rules published for consultation", "in-dpdp"),
       E("2025-11-13", "rules", "DPDP Rules, 2025 notified (G.S.R. 846(E)); Data Protection Board provisions in force", "in-gazette"),
       E("2026-01-15", "proposal", "MeitY consults on shortening the 18-month phase to 12 months", "in-dpdp", "Not adopted — original dates stand."),
+      E("2026-10-06", "amendment", "Digital Personal Data Protection (Removal of Difficulties) Order, 2026 (S.O. 5458(E)) in force", "in-dpdp-rdo-2026", "Wording fixes only: consent for a person with disability comes from their lawful guardian (s. 9(1)), and a Significant Data Fiduciary's periodic audit is a 'data audit' (s. 10(2)(c)(ii))."),
       E("2026-11-13", "effective", "Consent Manager registration (Rule 4) takes effect", "in-gazette"),
       E("2027-05-13", "effective", "Main obligations and penalties take effect: Rules 3, 5–16, 22–23 (notice, consent, security, breach, rights, children)", "in-gazette")
     ],
@@ -262,7 +263,7 @@ ATLAS.RIGHTS = {
     laws: [
       L({ title: "Federal Trade Commission Act §5 (unfair or deceptive practices)", short: "FTC Act", number: "15 U.S.C. §45", enacted: "1914-09-26", effective: "1914-09-26", src: "us-ftc" }),
       L({ title: "Children's Online Privacy Protection Rule", short: "COPPA", number: "16 CFR Part 312 (under 15 U.S.C. §§6501–6506)", kind: "regulation", enacted: "1999-11-03", effective: "2000-04-21", src: "us-coppa", note: "The FTC rule that puts the Children's Online Privacy Protection Act (enacted 21 October 1998) into effect. First issued 3 November 1999 and in force from 21 April 2000. The amended Rule took effect on 23 June 2025, with compliance required by 22 April 2026." }),
-      L({ title: "HIPAA Privacy, Security & Breach Notification Rules", short: "HIPAA", number: "45 CFR Parts 160, 164", kind: "regulation", enacted: "2000-12-28", effective: "2003-04-14", src: "us-hipaa", note: "Rules issued by HHS under the HIPAA statute (Public Law 104-191, signed 21 August 1996): the Privacy Rule (final rule published 28 December 2000; compliance from 14 April 2003), the Security Rule (published 20 February 2003; compliance from 20 April 2005) and the Breach Notification Rule (2009, under the HITECH Act), all updated by the 2013 Omnibus Rule." }),
+      L({ title: "HIPAA Privacy, Security & Breach Notification Rules", short: "HIPAA", number: "45 CFR Parts 160, 164", kind: "regulation", enacted: "2000-12-28", effective: "2003-04-14", src: "us-hipaa", note: "Rules issued by HHS under the HIPAA statute (Public Law 104-191, signed 21 August 1996): the Privacy Rule (final rule published 28 December 2000; compliance from 14 April 2003), the Security Rule (published 20 February 2003; compliance from 20 April 2005) and the Breach Notification Rule (2009, under the HITECH Act), all updated by the 2013 Omnibus Rule. A further Privacy Rule amendment was published on 19 November 2026 (91 FR 74848): covered entities must act on access requests within 15 calendar days instead of 30 (one extension of up to 30 days), post estimated fee schedules for copies, and clarifies when health information may be shared for care coordination and case management. It takes effect on 19 January 2027, with compliance required by 19 July 2027." }),
       L({ title: "Gramm-Leach-Bliley Act & Safeguards Rule", short: "GLBA", number: "15 U.S.C. §6801; 16 CFR Part 314", enacted: "1999-11-12", effective: "2001-07-01", src: "us-glba" }),
       L({ title: "DOJ Data Security Program (bulk sensitive data & countries of concern)", short: "DOJ DSP", number: "28 CFR Part 202", kind: "regulation", enacted: "2025-01-08", effective: "2025-04-08", src: "us-doj-dsp" })
     ],
@@ -275,7 +276,7 @@ ATLAS.RIGHTS = {
       scope: T("No comprehensive federal law. Obligations depend on sector and entity type; the FTC polices unfair or deceptive data practices across most of the economy.", "us-ftc", "FTC Act §5"),
       lawfulBasis: T("No lawful-basis concept; notice-and-choice model with sector-specific consent rules (HIPAA authorisations, COPPA parental consent).", "us-ftc", "FTC Act §5"),
       notice: T("Privacy statements must be truthful and honoured (FTC Act §5). GLBA privacy notices and HIPAA Notices of Privacy Practices apply in those sectors.", "us-ftc", "FTC Act §5"),
-      rightsNote: T("Sector-specific: e.g. HIPAA access within 30 days; COPPA parental review and deletion.", "us-hipaa", "45 CFR 164.524"),
+      rightsNote: T("Sector-specific: e.g. HIPAA access within 30 days (15 calendar days from 19 July 2027 under the 2026 Privacy Rule amendments); COPPA parental review and deletion.", "us-hipaa", "45 CFR 164.524"),
       breach: T("No single federal rule. HIPAA: individuals within 60 days. GLBA Safeguards Rule: notify the FTC within 30 days for events affecting 500+ consumers. All 50 states have breach-notification laws.", "us-glba", "16 CFR 314.4(j)"),
       security: T("GLBA Safeguards Rule written security program; HIPAA Security Rule; FTC orders require 'reasonable' security.", "us-glba", "16 CFR Part 314"),
       vendors: T("HIPAA business associate agreements; GLBA service-provider oversight.", "us-hipaa", "45 CFR 164.504(e)"),
@@ -301,6 +302,9 @@ ATLAS.RIGHTS = {
       E("2025-06-23", "amendment", "Amended COPPA Rule takes effect", "us-coppa"),
       E("2025-10-06", "effective", "DOJ DSP due-diligence, audit and reporting provisions apply", "us-doj-dsp"),
       E("2026-04-22", "effective", "Compliance deadline for amended COPPA Rule", "us-coppa"),
+      E("2026-11-19", "amendment", "HHS final rule amends the HIPAA Privacy Rule: access requests within 15 calendar days, fee schedules, care coordination", "us-hipaa-2026", "91 FR 74848."),
+      E("2027-01-19", "effective", "2026 HIPAA Privacy Rule amendments take effect", "us-hipaa-2026"),
+      E("2027-07-19", "effective", "Compliance date for the 2026 HIPAA Privacy Rule amendments (15-day access deadline)", "us-hipaa-2026"),
       E("2026-04-22", "proposal", "SECURE Data Act (H.R. 8413) introduced — federal comprehensive privacy bill", "us-secure-data", "In committee; not enacted.")
     ],
     related: [{ id: "US-CA", rel: "State comprehensive law" }, { id: "US-CO", rel: "State comprehensive law" }, { id: "US-VA", rel: "State comprehensive law" }, { id: "US-CT", rel: "State comprehensive law" }, { id: "US-TX", rel: "State comprehensive law" }],
