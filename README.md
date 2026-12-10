@@ -125,7 +125,8 @@ Live at https://devprivacy-atlas.vercel.app. `vercel.json` sets everything up:
 
 - install with `npm ci`, build with `npm run build` (knowledge base JSON + React app);
 - serve `client/dist` from Vercel's CDN;
-- run the API as one serverless function, [api/index.js](api/index.js) (the same Express app as `npm start`). Every `/api/*` request is rewritten to it, and `server/data` is shipped with it.
+- run the API as one serverless function, [api/index.js](api/index.js) (the same Express app as `npm start`). Every `/api/*` request is rewritten to it, and `server/data` is shipped with it;
+- run that function in Mumbai (`"regions": ["bom1"]`), next to the main audience. Read-only API responses carry `s-maxage=86400`, so Vercel's CDN answers repeat requests itself. The data only changes with a deploy, and each deploy starts with an empty cache. `/api/v1/health` and all errors are `no-store`.
 
 Pushes to GitHub don't deploy automatically (`git.deploymentEnabled: false`). Deploy with the Vercel CLI:
 

@@ -60,7 +60,9 @@ let failed = 0;
 try {
   // 1. Component tests
   const { page, errors } = await openSite(browser, 1280);
-  const r = await page.evaluate(SITE_TESTS);
+  let r;
+  try { r = await page.evaluate(SITE_TESTS); }
+  catch (e) { r = { total: 0, passed: 0, failed: [`the test script stopped: ${String(e.message).split("\n")[0]}`] }; }
   console.log(`Site tests: ${r.passed} of ${r.total} passed`);
   for (const f of r.failed) console.log(`  ✗ ${f}`);
   failed += r.failed.length;

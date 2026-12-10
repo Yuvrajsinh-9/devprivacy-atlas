@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DevPrivacy Atlas</title>
   <meta name="description" content="Privacy and data protection law for software, IT and corporate teams: laws, regulators, privacy rules and compliance duties, with official sources and review dates.">
+  <script>
+    // Start downloading the dataset at once, in parallel with the app bundle. The app reuses this
+    // request (src/lib/api.js getDataset). A <link rel="preload" as="fetch"> was tried first, but
+    // Chrome downloaded it twice whenever the parser paused before reaching it.
+    window.__datasetRequest = fetch("/api/v1/dataset").catch(function () { return null; });
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,13 +19,20 @@
     // Apply the saved theme before first paint (same storage key as before: pla:theme).
     try { var t = JSON.parse(localStorage.getItem("pla:theme")); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <!-- Download the globe libraries and the original page scripts at once, in parallel with the app.
+       src/lib/legacy.js runs them in order once the dataset has arrived, so they never block React.
+       Keep these URLs in step with legacy.js. -->
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" as="script">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" as="script">
+  <link rel="preload" href="/legacy/engine.js" as="script">
+  <link rel="preload" href="/legacy/globe.js" as="script">
+  <link rel="preload" href="/legacy/app.js" as="script">
+  <link rel="preload" href="/legacy/lawdoc.js" as="script">
+  <link rel="preload" href="/legacy/checklist.js" as="script">
 </head>
 <body>
   <div id="root"></div>
   <noscript><p style="padding:24px;font-family:sans-serif">DevPrivacy Atlas needs JavaScript to run.</p></noscript>
-  <!-- Globe libraries, loaded as before; the globe falls back to a tile grid if they can't load. -->
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

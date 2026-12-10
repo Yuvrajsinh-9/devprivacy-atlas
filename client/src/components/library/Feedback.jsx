@@ -1,4 +1,21 @@
 /** Loading, empty and error states shared by the Library pages and the app shell. */
+import { useEffect, useState } from "react";
+
+/**
+ * Shown while something is still loading after `after` ms, so a slow or stalled request
+ * never looks like a page that will load any moment. Unmounting it (loading done) resets it.
+ */
+export function SlowNotice({ after = 3000, onRetry, retryLabel = "Try again" }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setShow(true), after); return () => clearTimeout(t); }, [after]);
+  if (!show) return null;
+  return (
+    <p className="lib-slow" role="status">
+      <span>Still loading… this is taking longer than usual.</span>
+      {onRetry && <button type="button" className="btn sm" onClick={onRetry}>{retryLabel}</button>}
+    </p>
+  );
+}
 
 export function SkeletonCards({ n = 6 }) {
   return (
@@ -15,6 +32,7 @@ export function SkeletonCards({ n = 6 }) {
 export function PageSkeleton() {
   return (
     <div className="lib-page-skel" aria-busy="true" aria-label="Loading">
+      <SlowNotice onRetry={() => window.location.reload()} retryLabel="Reload the page" />
       <div className="hero"><div><span className="sk w30" /><span className="sk h40 w80" /><span className="sk w70" /><span className="sk w50" /></div><div className="sk h120" /></div>
       <div className="section"><SkeletonCards n={6} /></div>
     </div>

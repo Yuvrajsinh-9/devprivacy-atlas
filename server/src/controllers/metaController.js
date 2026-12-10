@@ -20,10 +20,7 @@ export const search = kb => (req, res) => {
 };
 
 /** Everything the existing pages (globe, starter, checklist, compare…) need, in one payload. */
-export const dataset = kb => (req, res) => {
-  res.set("Cache-Control", "public, max-age=300");
-  res.json(kb.dataset);
-};
+export const dataset = kb => (req, res) => res.json(kb.dataset);
 
 export const listJurisdictions = kb => (req, res) => res.json(kb.jurisdictions);
 

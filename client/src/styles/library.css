@@ -98,6 +98,7 @@ a.lib-jur:hover { color: var(--accent); }
 .lib-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 9px; margin-top: 2px; font-size: 12px; }
 .lib-foot .cite, .lib-foot a, .lib-foot .chip { position: relative; z-index: 1; }
 .lib-count { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.lib-slow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 14px; }
 .lib-foot .lib-flag { margin-left: auto; }
 .lib-link { font-size: 12px; text-decoration: none; }
 .lib-link:hover { text-decoration: underline; }

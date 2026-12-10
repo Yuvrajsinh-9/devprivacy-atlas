@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Citation from "../components/library/Citation.jsx";
 import EntryCard from "../components/library/EntryCard.jsx";
 import FlagCallout from "../components/library/FlagCallout.jsx";
@@ -6,7 +6,7 @@ import JurisdictionTable from "../components/library/JurisdictionTable.jsx";
 import ObligationList from "../components/library/ObligationList.jsx";
 import { Coverage } from "../components/library/ReferenceCard.jsx";
 import { CategoryTag, JurisdictionTag, ReviewChip, StatusChip } from "../components/library/Chips.jsx";
-import { EmptyState, ErrorState, SkeletonCards } from "../components/library/Feedback.jsx";
+import { EmptyState, ErrorState, SkeletonCards, SlowNotice } from "../components/library/Feedback.jsx";
 import { getEntry, useApi } from "../lib/api.js";
 import { CATEGORY_META, fmtDate, plural, RISK_TONE } from "../lib/format.js";
 
@@ -73,17 +73,18 @@ function Glance({ e }) {
 /** One knowledge-base entry: act, regulator, topic reference or sector rule (GET /api/v1/entries/:id). */
 export default function EntryPage({ route }) {
   const j = (route.q.get("j") || "").toUpperCase();
-  const { loading, error, data: e } = useApi(opts => getEntry(route.id, { jurisdiction: j }, opts), route.id + "|" + j);
+  const [retry, setRetry] = useState(0);
+  const { loading, error, data: e } = useApi(opts => getEntry(route.id, { jurisdiction: j }, opts), route.id + "|" + j + "#" + retry);
 
   useEffect(() => {
     document.title = e ? `${e.shortName || e.name} · Library · DevPrivacy Atlas` : "Library · DevPrivacy Atlas";
   }, [e]);
 
-  if (loading && !e) return <div className="lib"><div className="crumbs"><a href="#/library">Library</a></div><SkeletonCards n={3} /></div>;
+  if (loading && !e) return <div className="lib"><div className="crumbs"><a href="#/library">Library</a></div><SlowNotice onRetry={() => setRetry(r => r + 1)} /><SkeletonCards n={3} /></div>;
   if (error) {
     return error.status === 404
       ? <EmptyState icon="🔍" title="This entry isn't in the knowledge base" action={<a className="btn primary" href="#/library">Back to the library</a>}>There's no entry with the id “{route.id}”.</EmptyState>
-      : <ErrorState error={error} />;
+      : <ErrorState error={error} onRetry={() => setRetry(r => r + 1)} />;
   }
 
   const cat = CATEGORY_META[e.category];

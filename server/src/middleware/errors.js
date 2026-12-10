@@ -7,13 +7,21 @@ export const notFound = msg => new HttpError(404, msg);
 
 /** Unknown /api route → JSON 404 (never the HTML page). */
 export function apiNotFound(req, res) {
+  res.set("Cache-Control", "no-store");
   res.status(404).json({ error: "not_found", message: `No API route ${req.method} ${req.originalUrl}` });
 }
 
-/** Last error handler: known HttpErrors keep their status; anything else is a 500 without internals. */
+/**
+ * Last error handler. HttpErrors keep their status and message. Other errors that already
+ * carry a 4xx status (e.g. Express rejecting a URL with broken %-encoding) keep the status
+ * with a generic message. Anything else is a 500 without internals.
+ */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, next) {
-  const status = err instanceof HttpError ? err.status : 500;
+  const given = Number(err && (err.status || err.statusCode));
+  const status = err instanceof HttpError ? err.status : given >= 400 && given < 500 ? given : 500;
   if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 400 ? "bad_request" : status === 404 ? "not_found" : "server_error", message: status === 500 ? "Something went wrong on the server." : err.message });
+  res.set("Cache-Control", "no-store"); // errors are never cached
+  const message = err instanceof HttpError ? err.message : status === 500 ? "Something went wrong on the server." : "The request couldn't be understood.";
+  res.status(status).json({ error: status === 404 ? "not_found" : status < 500 ? "bad_request" : "server_error", message });
 }

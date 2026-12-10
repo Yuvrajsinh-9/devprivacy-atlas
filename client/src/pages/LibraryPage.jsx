@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import EntryCard from "../components/library/EntryCard.jsx";
 import { CategoryTag } from "../components/library/Chips.jsx";
-import { EmptyState, ErrorState, SkeletonCards } from "../components/library/Feedback.jsx";
+import { EmptyState, ErrorState, SkeletonCards, SlowNotice } from "../components/library/Feedback.jsx";
 import { getCategories, getFlags, getJurisdictions, listEntries, useApi } from "../lib/api.js";
 import { CATEGORY_META, FLAG_LABELS, plural, TYPE_LABELS, TYPES_BY_CATEGORY } from "../lib/format.js";
 import { replaceHash } from "../lib/router.js";
@@ -169,6 +169,7 @@ export default function LibraryPage({ route }) {
         {res.loading && res.data && <span className="lib-spin" aria-hidden="true" />}
       </div>
 
+      {res.loading && <SlowNotice onRetry={() => setRetry(r => r + 1)} />}
       <div className={"lib-results" + (res.loading && res.data ? " is-stale" : "")}>
         {res.error ? <ErrorState error={res.error} onRetry={() => setRetry(r => r + 1)} />
           : !res.data ? <SkeletonCards n={9} />

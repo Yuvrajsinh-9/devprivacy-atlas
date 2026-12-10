@@ -373,69 +373,87 @@ window.__siteTests = (async () => {
   ok("Profile", "all 22 country pages open", bad.length === 0, bad.join(", "));
 
   /* ── Library (React pages on the Node API) ── */
+  // These pages load from the API, so each step waits for its expected result (up to 15 s, enough
+  // for a slow or briefly stalled connection) instead of pausing a fixed time. A missing element
+  // fails that one check; it never stops the run.
+  const until = async (cond, ms = 15000) => {
+    const end = Date.now() + ms;
+    for (;;) {
+      let v = false; try { v = cond(); } catch { v = false; }
+      if (v) return true;
+      if (Date.now() > end) return false;
+      await wait(60);
+    }
+  };
+  const text = s => { const el = $(s); return el ? el.textContent : ""; };
   const setVal = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v); el.dispatchEvent(new Event("input", { bubbles: true })); };
   const cards = () => $$(".lib-card:not(.lib-skel)");
-  const count = () => ($("#lib-count") || {}).textContent || "";
-  const titles = () => cards().map(c => c.querySelector(".lib-title").textContent).join(",");
-  await go("#/library", 1200);
+  const count = () => text("#lib-count");
+  const titles = () => cards().map(c => (c.querySelector(".lib-title") || {}).textContent).join(",");
+  const stats = () => $$(".lib-hero .stat .n").map(n => n.textContent);
+  const settled = () => !$(".lib-results.is-stale") && !$(".lib-skel") && !$(".lib-page-skel");
+  await go("#/library", 50);
+  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,85" && $(".lib-global"));
   ok("Library", "page renders with its title", $("#app h1") && document.title === "Library · DevPrivacy Atlas", document.title);
-  ok("Library", "nav link is active", $('nav.main a[data-nav="library"]').classList.contains("active"));
+  ok("Library", "nav link is active", $('nav.main a[data-nav="library"].active'));
   ok("Library", "lists all 126 entries", /^126 entries/.test(count()), count());
   ok("Library", "four category sections", $$(".lib-section").length === 4, $$(".lib-section").length);
   ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
-  ok("Library", "stats show entries, jurisdictions, sources", $$(".lib-hero .stat .n").slice(0, 3).map(n => n.textContent).join(",") === "126,22,85", $$(".lib-hero .stat .n").map(n => n.textContent).join(","));
-  ok("Library", "draft-content callout shown", $(".lib-global") && /AI-assisted drafts/.test($(".lib-global").textContent));
-  $$(".lib-tab").find(t => t.textContent.includes("Laws")).click(); await wait(700);
-  ok("Library", "Laws tab shows only laws", /^58 entries/.test(count()) && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws"), count() + " " + location.hash);
-  $('nav.main a[data-nav="library"]').click(); await wait(900);
-  ok("Library", "nav link resets the filters", /^126 entries/.test(count()) && location.hash === "#/library", count() + " " + location.hash);
-  await go("#/library?cat=laws&j=IN", 900);
-  ok("Library", "jurisdiction filter (India laws)", titles() === "DPDP Act,DPDP Rules,SPDI Rules", titles());
-  ok("Library", "jurisdiction spotlight links to profile", $(".lib-spot") && $(".lib-spot a").getAttribute("href") === "#/j/IN");
-  ok("Library", "act card shows year, status and source", cards()[0] && cards()[0].querySelector(".lib-year").textContent === "2023" && cards()[0].querySelector(".chip .dot") && cards()[0].querySelector(".cite .tier-1"));
-  const jSel = $("#lib-j"); jSel.value = "DE"; jSel.dispatchEvent(new Event("change", { bubbles: true })); await wait(800);
-  ok("Library", "EU GDPR listed for Germany", titles().split(",").includes("EU GDPR") && location.hash.includes("j=DE"), titles() + " " + location.hash);
-  $(".lib-reset").click(); await wait(800);
-  ok("Library", "clear filters", /^126 entries/.test(count()) && location.hash === "#/library", location.hash);
-  setVal($("#lib-q"), "information commissioner"); await wait(1000);
-  ok("Library", "search finds the regulator", cards()[0] && cards()[0].classList.contains("cat-regulators") && location.hash.includes("q=information"), titles().slice(0, 100));
-  setVal($("#lib-q"), "zzzzqq"); await wait(1000);
-  ok("Library", "no-match message", /Nothing matches/.test($("#app").textContent));
-  await go("#/library?cat=compliance&j=UK", 900);
-  const breach = $('.lib-card[data-entry="ref-breach"]');
-  ok("Library", "topic card narrows to the UK rule", breach && breach.querySelector(".lib-peek") && /United Kingdom/.test(breach.querySelector(".lib-peek").textContent));
-  ok("Library", "topic card shows coverage", breach && breach.querySelectorAll(".lib-cover-flags span").length === 22);
-  await go("#/library?flagged=1", 900);
-  ok("Library", "'needs checking' shows only flagged entries", cards().length > 0 && cards().every(c => c.querySelector(".lib-flag")), cards().length);
-  await go("#/library/entry/law-in-dpdp-act", 900);
-  ok("Library entry", "act page renders", $("#app h1").textContent === "DPDP Act" && document.title === "DPDP Act · Library · DevPrivacy Atlas", document.title);
-  ok("Library entry", "year, status and review shown", /Enacted 2023/.test($(".lib-entry-head").textContent) && /Phasing in/.test($(".lib-entry-head").textContent) && /Draft · pending review/.test($(".lib-entry-head").textContent));
+  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,85", stats().join(","));
+  ok("Library", "draft-content callout shown", /AI-assisted drafts/.test(text(".lib-global")));
+  const lawsTab = $$(".lib-tab").find(t => t.textContent.includes("Laws")); if (lawsTab) lawsTab.click();
+  ok("Library", "Laws tab shows only laws", await until(() => /^58 entries/.test(count()) && settled() && cards().length > 0 && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws")), count() + " " + location.hash);
+  const navLib = $('nav.main a[data-nav="library"]'); if (navLib) navLib.click();
+  ok("Library", "nav link resets the filters", await until(() => /^126 entries/.test(count()) && settled() && location.hash === "#/library"), count() + " " + location.hash);
+  await go("#/library?cat=laws&j=IN", 50);
+  ok("Library", "jurisdiction filter (India laws)", await until(() => titles() === "DPDP Act,DPDP Rules,SPDI Rules"), titles());
+  ok("Library", "jurisdiction spotlight links to profile", await until(() => $(".lib-spot a").getAttribute("href") === "#/j/IN"));
+  ok("Library", "act card shows year, status and source", await until(() => cards()[0].querySelector(".lib-year").textContent === "2023" && cards()[0].querySelector(".chip .dot") && cards()[0].querySelector(".cite .tier-1")));
+  const jSel = $("#lib-j"); if (jSel) { jSel.value = "DE"; jSel.dispatchEvent(new Event("change", { bubbles: true })); }
+  ok("Library", "EU GDPR listed for Germany", await until(() => settled() && titles().split(",").includes("EU GDPR") && location.hash.includes("j=DE")), titles() + " " + location.hash);
+  const resetBtn = $(".lib-reset"); if (resetBtn) resetBtn.click();
+  ok("Library", "clear filters", await until(() => /^126 entries/.test(count()) && settled() && location.hash === "#/library"), location.hash);
+  const libQ = $("#lib-q");
+  if (libQ) setVal(libQ, "information commissioner");
+  ok("Library", "search finds the regulator", await until(() => location.hash.includes("q=information") && settled() && cards()[0].classList.contains("cat-regulators")), titles().slice(0, 100));
+  if (libQ) setVal(libQ, "zzzzqq");
+  ok("Library", "no-match message", await until(() => /Nothing matches/.test(text("#app"))));
+  await go("#/library?cat=compliance&j=UK", 50);
+  const breach = () => $('.lib-card[data-entry="ref-breach"]');
+  ok("Library", "topic card narrows to the UK rule", await until(() => /United Kingdom/.test(breach().querySelector(".lib-peek").textContent)));
+  ok("Library", "topic card shows coverage", await until(() => breach().querySelectorAll(".lib-cover-flags span").length === 22));
+  await go("#/library?flagged=1", 50);
+  ok("Library", "'needs checking' shows only flagged entries", await until(() => location.hash.includes("flagged") && settled() && cards().length > 0 && cards().every(c => c.querySelector(".lib-flag"))), cards().length);
+  await go("#/library/entry/law-in-dpdp-act", 50);
+  ok("Library entry", "act page renders", await until(() => text("#app h1") === "DPDP Act" && document.title === "DPDP Act · Library · DevPrivacy Atlas"), document.title);
+  const head = text(".lib-entry-head");
+  ok("Library entry", "year, status and review shown", /Enacted 2023/.test(head) && /Phasing in/.test(head) && /Draft · pending review/.test(head));
   ok("Library entry", "obligations each carry a source", $$(".lib-main .req").length >= 10 && $$(".lib-main .req").every(r => r.querySelector(".cite")), $$(".lib-main .req").length);
-  ok("Library entry", "penalties cited", $(".lib-penalty") && /250 crore/.test($(".lib-penalty").textContent) && $(".lib-penalty .cite"));
+  ok("Library entry", "penalties cited", /250 crore/.test(text(".lib-penalty")) && $(".lib-penalty .cite"));
   ok("Library entry", "related entries listed", $$(".lib-entry-page .lib-grid .lib-card").length > 0);
   const lawFile = $$(".lib-side a").find(a => a.textContent === "Open law file");
   ok("Library entry", "links to the law file", lawFile && lawFile.getAttribute("href") === "#/law/IN/dpdp-act");
-  if (lawFile) { lawFile.click(); await wait(700); }
-  ok("Library entry", "law file opens from the library", $(".ld-hero") && location.hash === "#/law/IN/dpdp-act");
-  await go("#/library/entry/reg-uk-1", 900);
-  ok("Library entry", "regulator page renders", $(".lib-entry-head") && /Incident clock/.test($(".lib-side").textContent) && $$(".lib-lawlink").length > 0, $("#app h1") && $("#app h1").textContent);
-  await go("#/library/entry/ref-breach", 900);
+  if (lawFile) lawFile.click();
+  ok("Library entry", "law file opens from the library", await until(() => $(".ld-hero") && location.hash === "#/law/IN/dpdp-act"));
+  await go("#/library/entry/reg-uk-1", 50);
+  ok("Library entry", "regulator page renders", await until(() => $(".lib-entry-head") && /Incident clock/.test(text(".lib-side")) && $$(".lib-lawlink").length > 0), text("#app h1"));
+  await go("#/library/entry/ref-breach", 50);
   const rows = () => $$(".lib-table tbody tr").length;
-  ok("Library entry", "topic page compares 22 jurisdictions", rows() === 22, rows());
+  ok("Library entry", "topic page compares 22 jurisdictions", await until(() => rows() === 22), rows());
   const europe = $$(".lib-region .fchip").find(b => b.textContent.startsWith("Europe"));
-  if (europe) { europe.click(); await wait(200); }
-  ok("Library entry", "region filter narrows the table", rows() > 0 && rows() < 22, rows());
-  ok("Library entry", "practice guidance labelled as not law", $(".lib-guidance") && /not a legal requirement/.test($(".lib-guidance").textContent));
-  await go("#/library/entry/law-uk-uk-gdpr", 900);
-  ok("Library entry", "ambiguous date is flagged", $(".lib-flags") && /Date needs a decision/.test($(".lib-flags").textContent));
-  await go("#/library/entry/no-such-entry", 900);
-  ok("Library entry", "unknown entry message", /isn't in the knowledge base/.test($("#app").textContent));
+  if (europe) europe.click();
+  ok("Library entry", "region filter narrows the table", await until(() => rows() > 0 && rows() < 22), rows());
+  ok("Library entry", "practice guidance labelled as not law", /not a legal requirement/.test(text(".lib-guidance")));
+  await go("#/library/entry/law-uk-uk-gdpr", 50);
+  ok("Library entry", "ambiguous date is flagged", await until(() => /Date needs a decision/.test(text(".lib-flags"))));
+  await go("#/library/entry/no-such-entry", 50);
+  ok("Library entry", "unknown entry message", await until(() => /isn't in the knowledge base/.test(text("#app"))));
   await go("#/", 1200);
   q.value = "gdpr"; q.dispatchEvent(new Event("input"));
   const libRow = $$("#qres a").slice(-1)[0];
   ok("Library", "header search offers a library search", libRow && libRow.getAttribute("href") === "#/library?q=gdpr", libRow && libRow.getAttribute("href"));
   q.value = ""; q.dispatchEvent(new Event("input"));
-  ok("Library", "footer version line", $("#ver").textContent === "22 jurisdictions · 85 sources · dataset built 4 Dec 2026", $("#ver").textContent);
+  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 85 sources · dataset built 4 Dec 2026", text("#ver"));
 
   /* ── API ── */
   // A network error counts as a failed check (status 0) instead of stopping the whole run.

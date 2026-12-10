@@ -89,6 +89,22 @@ test("bad input gives 400, unknown ids give 404", async () => {
   assert.equal((await get("/nope")).status, 404);
 });
 
+test("read-only data is cacheable at the CDN; health checks and errors are not", async () => {
+  const cacheControl = async p => (await fetch(base + p)).headers.get("cache-control");
+  for (const p of ["/categories", "/entries?category=laws", "/entries/law-in-dpdp-act", "/search?q=gdpr", "/jurisdictions", "/jurisdictions/IN", "/flags", "/dataset"]) {
+    assert.match(await cacheControl(p), /\bs-maxage=\d+/, p);
+  }
+  for (const p of ["/health", "/entries?category=nope", "/entries/nope", "/nope", "/entries/%E0%A4%A"]) {
+    assert.equal(await cacheControl(p), "no-store", p);
+  }
+});
+
+test("a URL with broken encoding is a JSON 400, not a server error", async () => {
+  const { status, body } = await get("/entries/%E0%A4%A");
+  assert.equal(status, 400);
+  assert.equal(body.error, "bad_request");
+});
+
 test("dataset serves the full records the existing pages use", async () => {
   const { body } = await get("/dataset");
   assert.equal(body.J.length, 22);
