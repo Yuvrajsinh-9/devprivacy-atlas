@@ -400,12 +400,11 @@
         return `<div class="ck-row"><div><strong>${r.j.flag} ${esc(jname(r.j))}</strong></div><div>${esc(r.value.text)}<div class="ckl-cite">${f}${cite(r.value.cite)}${r.inherited ? ` <span class="inh">via ${esc(r.inherited)}</span>` : ""}</div></div></div>`;
       }).join("");
       const gaps = none.length ? `<div class="ckl-gap small muted">No specific rule recorded for ${none.map(r => `${r.j.flag} ${esc(jname(r.j))}`).join(", ")} in this dataset. Check the country profile.</div>` : "";
-      const pickMsg = !m.js.length ? `<div class="ckl-gap small muted">Pick countries in step 2 to see what each one requires here.</div>` : "";
       const tasks = tasksOf(tp, team);
       return `<div class="card ck-group ckl-topic" data-card data-topic="${t.key}" style="overflow:hidden">
         <div class="ck-head"><div><div class="ctl">${esc(t.label)}</div>${t.control ? `<div class="small ink2">${esc(t.control)}</div>` : ""}</div>
           <div class="meta">${t.risk ? `<span class="chip tone-${riskTone(t.risk)}">${esc(t.risk)} risk</span>` : ""}${t.owner ? `<span class="chip tone-muted">${esc(t.owner)}</span>` : ""}${tasks.length ? `<span class="chip tone-muted" data-n></span>` : ""}</div></div>
-        ${rows}${gaps}${pickMsg}
+        ${rows}${gaps}
         ${tasks.length ? `<div class="ckl-tasks"><div class="ckl-k">${team === "legal" ? "What to keep" : "What to do"}</div><div class="ld-check">${tasks.map(x => box(x.id, x.text)).join("")}</div></div>` : ""}
       </div>`;
     }).join("");

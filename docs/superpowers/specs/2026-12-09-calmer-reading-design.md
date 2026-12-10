@@ -48,6 +48,12 @@ The site feels crowded and tiring to read. The Library shows all 126 cards (abou
 ## Change from the proposal
 "What IT builds" stays open on the law file and country pages. The proposal folded it, but the user later asked for IT and software information to lead.
 
+## Follow-up trims (10 Dec 2026, asked by the user)
+- Home: the "Seed dataset" notice is removed. Draft status stays visible on every country card ("Draft · pending review"), on each profile, in the Library notice and in the footer.
+- Home country cards drop "Review due" (it stays in each profile's review panel).
+- The globe panel no longer repeats the hint under the globe (drag, zoom, EU/EEA); its 22 country shortcuts stay.
+- Checklist: "Pick countries in step 2…" no longer repeats under every topic; the warning at the top already says it.
+
 ## Left to the builder
 - exact spacing values and fold styling;
 - folds use native `<details>`, so Chrome's find-in-page opens them.

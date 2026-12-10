@@ -61,11 +61,11 @@ window.__siteTests = (async () => {
   await go("#/", 2500);
   ok("Explorer", "hero links to the checklist", $$(".hero a.btn").some(a => a.getAttribute("href") === "#/checklist"));
   ok("Explorer", "hero has two buttons; law files and compare stay as links", $$(".hero a.btn").length === 2 && $('.hero a[href="#/?list=laws"]') && $('.hero a[href="#/compare"]'), $$(".hero a.btn").length);
-  const seed = $("#seedNote"), seedFold = seed && seed.querySelector("details.fold");
-  ok("Explorer", "draft notice keeps its facts, with the check details folded", seed && /AI-assisted drafts/.test(seed.textContent) && /Draft · pending review/.test(seed.textContent) && seedFold && !seedFold.open && /source-checked/.test(seedFold.textContent), seed && seed.textContent);
+  ok("Explorer", "no seed-dataset notice on the front page", !$("#seedNote") && !/Seed dataset/.test($("main").textContent));
   const cardsN = () => visible("#cards .jcard").length;
   ok("Explorer", "22 country cards", cardsN() === 22, cardsN());
   ok("Explorer", "country cards show IT facts, not the fine", $$("#cards .jcard").every(c => /Incident clock/.test(c.textContent) && !/Max fine/.test(c.textContent)));
+  ok("Explorer", "every country card keeps its Draft label, without the review-due date", $$("#cards .jcard").every(c => /Draft · pending review/.test(c.textContent) && !/Review due/.test(c.textContent)));
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
   ok("Explorer", "region filter Europe", cardsN() === 3 && $$("#cards .jcard").every(c => c.textContent.includes("Europe")), cardsN());
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
@@ -83,6 +83,7 @@ window.__siteTests = (async () => {
   $('#fRegion [data-r="All"]').click(); $('#fStatus [data-s="All"]').click(); await wait(100);
   // Globe
   ok("Explorer", "globe drew countries", $$("#globeHost path").length > 150, $$("#globeHost path").length);
+  ok("Explorer", "globe panel doesn't repeat the globe hint; its 22 country shortcuts stay", !/Drag to spin|EU and EEA members/.test($("#globePanel").textContent) && $$("#globePanel .gp-chip").length === 22, $("#globePanel").textContent);
   $('#globePanel [data-focus="JP"]').click(); await wait(900);
   ok("Explorer", "panel chip opens Japan", $("#globePanel h3").textContent.includes("Japan"));
   ok("Explorer", "panel has law file button", $$("#globePanel a.btn").some(b => b.textContent.includes("Law file")));
@@ -225,6 +226,7 @@ window.__siteTests = (async () => {
   ok("Checklist", "page title", document.title === "Checklist · DevPrivacy Atlas", document.title);
   ok("Checklist", "default: Launch picked and in the address", pressedOf("#ckSits").join() === "launch" && location.hash === "#/checklist?s=launch", location.hash);
   ok("Checklist", "warns when no countries are picked", /No countries picked/.test($("#ckOut").textContent));
+  ok("Checklist", "the pick-countries hint isn't repeated under every topic", !/Pick countries in step 2 to see/.test($("#ckOut").textContent));
   ok("Checklist", "launch steps grouped by when to do them", $$("#ckOut .ckl-card").length === 1 && $$("#ckOut .ckl-phase").map(p => p.textContent).join() === "Plan,Build,Before go-live,After go-live", $$("#ckOut .ckl-phase").map(p => p.textContent).join());
   const allN = () => +$("#ckAllN").textContent, doneN = () => +$("#ckDoneN").textContent;
   ok("Checklist", "progress counts every task", allN() === $$("#ckOut input[data-id]").length && allN() > 20, allN());

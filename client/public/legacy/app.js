@@ -83,9 +83,7 @@
     exState.list = A.LawFiles && q && q.get && q.get("list") === "laws" ? "laws" : "countries";
     const laws = A.J.reduce((n, j) => n + j.laws.length, 0);
     const regs = A.J.reduce((n, j) => n + j.regulators.length, 0);
-    const t1 = Object.values(A.SOURCES).filter(s => s.tier === 1).length;
     const horizon = new Date(); horizon.setFullYear(horizon.getFullYear() + 1);
-    const checks = Object.values(A.VERIFY || {}).flat();
     const upcoming = allEvents().filter(e => e.date > TODAY && e.date <= horizon.toISOString().slice(0, 10)).length;
 
     const tiles = A.J.map(j => {
@@ -109,9 +107,6 @@
         <div class="stat"><div class="n">${upcoming}</div><div class="l">Go-live dates for IT in the next 12 months</div></div>
       </div>
     </section>
-
-    <div class="callout warn section" id="seedNote" style="margin-top:24px">${icon.warn}<div><strong>Seed dataset — not yet legally reviewed.</strong> All ${A.J.length} records are AI-assisted drafts and stay <em>Draft · pending review</em> until a legal researcher signs them off.
-      <details class="fold"><summary class="fold-sum">How the drafts were checked</summary><div class="fold-body">They were built from the source registry (${t1} Tier-1 legal sources). On ${fmtDate(A.VERIFY_DATE)} ${checks.length} flagged facts were source-checked against official sources (${checks.filter(c => c.verdict === "corrected").length} corrected, ${checks.filter(c => c.verdict === "unresolved").length} still open — see each country's verification log).</div></details></div></div>
 
     <section class="section">
       <div class="section-head"><h2>Global explorer</h2>
@@ -227,7 +222,7 @@
     if (!info) {
       return `<div class="eyebrow">Pick a country</div>
         <h3>Click anywhere on the globe</h3>
-        <p class="small muted">Drag to spin it; scroll or use + / − to zoom. Coloured countries have a profile. EU and EEA members open the EU GDPR record. Or jump straight to one:</p>
+        <p class="small muted">Coloured countries have a profile. Or jump straight to one:</p>
         <div class="gp-chips">${A.J.map(j => `<button class="gp-chip" data-focus="${j.id}" title="${esc(jname(j))}"><span>${j.flag}</span>${esc(SHORT[j.id] || j.iso || j.id)}</button>`).join("")}</div>`;
     }
     const back = `<button class="gp-back" data-reset>← All covered jurisdictions</button>`;
@@ -256,7 +251,7 @@
       <div class="top"><span class="fl">${j.flag}</span><div><div class="nm">${esc(jname(j))}</div><div class="small muted">${esc(j.region)}</div></div><span style="margin-left:auto">${statusChip(j.status)}</span></div>
       <div class="hl">${esc(j.headline)}</div>
       <dl class="facts"><dt>Incident clock</dt><dd>${esc(j.q.breach)}</dd><dt>DSAR deadline</dt><dd>${esc(j.q.dsr)}</dd><dt>Transfers</dt><dd>${esc(j.q.transfers)}</dd></dl>
-      <div class="foot"><span>${reviewChip(j.review)}</span><span>Review due ${fmtDate(j.review.nextDue)}</span></div>
+      <div class="foot"><span>${reviewChip(j.review)}</span></div>
     </a>`;
   }
 
