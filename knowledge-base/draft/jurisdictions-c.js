@@ -9,17 +9,17 @@
   ATLAS.J.push({
     id: "AE", name: "United Arab Emirates", flag: "🇦🇪", iso: "AE", region: "Middle East & Africa", legalSystem: "Civil law (free zones: common law)", currency: "AED", status: "in-force",
     headline: "Federal PDPL (Decree-Law 45/2021) onshore; DIFC and ADGM free zones run their own GDPR-style regimes with separate regulators.",
-    statusNote: "The PDPL's Executive Regulations and the Cabinet decision on penalties had still not been issued as of late 2026, and no onshore enforcement has been reported. Reports that a new federal AI and data authority absorbed the Data Office in 2026 are unconfirmed by an official instrument.",
+    statusNote: "The PDPL's Executive Regulations and the Cabinet resolution on penalties are not on the official UAE Legislation portal as of 10 Dec 2026, and no onshore enforcement has been reported. On 14 June 2026 the government announced an Artificial Intelligence and Data Authority that takes over the UAE Data Office's functions; no decree-law establishing it is on the portal yet, and Decree-Law No. 44 of 2021 is still listed as active.",
     app: { kind: "general", reach: "yes",
       estab: T("Applies to controllers and processors established in the UAE (outside DIFC/ADGM).", "ae-legislation", "Art. 2"),
       reachText: T("Applies to controllers/processors outside the UAE processing personal data of data subjects inside the UAE.", "ae-legislation", "Art. 2") },
     laws: [
       L({ title: "Federal Decree-Law on the Protection of Personal Data", short: "UAE PDPL", number: "Federal Decree-Law No. 45 of 2021", enacted: "2021-09-20", effective: "2022-01-02", src: "ae-legislation", lang: "ar", note: "Executive Regulations (Art. 28) not issued as of late 2026." }),
-      L({ title: "DIFC Data Protection Law", short: "DIFC DPL", number: "DIFC Law No. 5 of 2020", enacted: "2020-05-21", effective: "2020-07-01", src: "ae-difc" }),
-      L({ title: "ADGM Data Protection Regulations", short: "ADGM DPR", number: "ADGM DPR 2021", kind: "regulation", enacted: "2021-02-14", effective: "2021-02-14", src: "ae-adgm" })
+      L({ title: "DIFC Data Protection Law", short: "DIFC DPL", number: "DIFC Law No. 5 of 2020", enacted: "2020-05-21", effective: "2020-07-01", src: "ae-difc", note: "The data protection law for organisations in the Dubai International Financial Centre (DIFC) free zone. Modelled on the GDPR, it replaced the 2007 law, applies to DIFC-incorporated controllers and processors and to processing in the DIFC, and is enforced by the DIFC Commissioner of Data Protection. Amended in 2022 and 2025." }),
+      L({ title: "ADGM Data Protection Regulations", short: "ADGM DPR", number: "ADGM DPR 2021", kind: "regulation", enacted: "2021-02-11", effective: "2021-02-14", src: "ae-adgm", note: "The data protection regulations for organisations in the Abu Dhabi Global Market (ADGM) free zone. They replaced the 2015 regulations, are modelled on the EU GDPR and the UK Data Protection Act 2018, and are enforced by the ADGM Office of Data Protection." })
     ],
     regulators: [
-      { name: "UAE Data Office", url: "https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws", complaint: null, powers: "Federal data protection regulator (established by Decree-Law No. 44 of 2021)." },
+      { name: "UAE Data Office", url: "https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws", complaint: null, noOwnSite: "2026-12-10", powers: "Federal data protection regulator (established by Decree-Law No. 44 of 2021). Its functions are moving to the Artificial Intelligence and Data Authority announced on 14 June 2026." },
       { name: "DIFC Commissioner of Data Protection", url: "https://www.difc.ae/", complaint: "https://www.difc.ae/", powers: "Free-zone regulator for DIFC entities." },
       { name: "ADGM Office of Data Protection", url: "https://www.adgm.com/operating-in-adgm/office-of-data-protection", complaint: "https://www.adgm.com/operating-in-adgm/office-of-data-protection", powers: "Free-zone regulator for ADGM entities." }
     ],
@@ -47,7 +47,7 @@
     ],
     timeline: [
       E("2020-07-01", "effective", "DIFC Data Protection Law 2020 in force", "ae-difc"),
-      E("2021-02-14", "enacted", "ADGM Data Protection Regulations 2021", "ae-adgm"),
+      E("2021-02-11", "enacted", "ADGM Data Protection Regulations 2021 enacted (in force on publication, 14 Feb 2021)", "ae-adgm"),
       E("2022-01-02", "effective", "Federal PDPL in force (executive regulations still pending)", "ae-legislation")
     ],
     related: [],
@@ -58,7 +58,7 @@
   ATLAS.J.push({
     id: "SA", name: "Saudi Arabia", flag: "🇸🇦", iso: "SA", region: "Middle East & Africa", legalSystem: "Islamic law (codified)", currency: "SAR", status: "in-force",
     headline: "PDPL enforced by SDAIA since September 2024 — 72-hour breach reporting, transfer regulations and criminal penalties for sensitive-data disclosure.",
-    statusNote: "SDAIA has issued enforcement decisions since 2024. In October 2026 it consulted on draft amendments to the Implementing Regulations (including the breach-notification trigger) — not yet final.",
+    statusNote: "SDAIA has issued enforcement decisions since 2024. It consulted on draft amendments to the Implementing Regulations from 6 Oct to 5 Nov 2026; they had not been adopted as of 10 Dec 2026.",
     app: { kind: "general", reach: "yes",
       estab: T("Applies to any processing of personal data in the Kingdom.", "sa-boe", "Art. 2"),
       reachText: T("Applies to processing of personal data relating to individuals residing in the Kingdom by entities outside it.", "sa-boe", "Art. 2") },
@@ -84,7 +84,7 @@
       tracking: null,
       registration: T("Certain controllers must register on the National Data Governance Platform (e.g. public entities, entities processing sensitive data as a main activity, and foreign controllers processing residents' data).", "sa-sdaia", "Registration rules"),
       representative: T("Foreign controllers processing residents' data must appoint a representative in the Kingdom.", "sa-sdaia", "Implementing Regs Art. 3"),
-      penalties: T("Warning or fine up to SAR 5 million, doubled for repeat violations; disclosing sensitive data with intent to harm: up to 2 years' imprisonment and/or SAR 3 million.", "sa-boe", "Art. 35–36")
+      penalties: T("Warning or fine up to SAR 5 million, doubled for repeat violations; disclosing or publishing sensitive data to harm the data subject or for personal benefit: up to 2 years' imprisonment and/or SAR 3 million.", "sa-boe", "Art. 35–36")
     },
     rights: ["info", "access", "port", "rectify", "erase", "withdraw", "complain"],
     q: { breach: "72 hours", fine: "SAR 5m (×2 repeat)", dpo: "Conditional", child: "Guardian consent", transfers: "Adequacy or safeguards", dsr: "30 days", basis: "Consent + 4 bases" },
@@ -107,7 +107,7 @@
       reachText: T("Applies to processing of personal data of data subjects in Nigeria by controllers outside Nigeria.", "ng-ndpa", "s. 2(2)(c)") },
     laws: [
       L({ title: "Nigeria Data Protection Act", short: "NDPA", number: "Act No. 37 of 2023", enacted: "2023-06-12", effective: "2023-06-12", src: "ng-ndpa" }),
-      L({ title: "General Application and Implementation Directive", short: "GAID 2025", number: "NDPC Directive", kind: "regulation", enacted: "2025-03-20", effective: "2025-09-19", src: "ng-ndpa" }),
+      L({ title: "General Application and Implementation Directive", short: "GAID 2025", number: "NDPC Directive", kind: "regulation", enacted: "2025-03-20", effective: "2025-03-20", src: "ng-ndpa", note: "The NDPC's directive on how to apply the Nigeria Data Protection Act 2023. It covers scope, registration and compliance audit returns for data controllers and processors of major importance, DPOs, lawful bases, impact assessments, breach notification, data subject rights and cross-border transfers, and it replaced the NDPR 2019. The official text gives no separate commencement date: the NDPR 2019 stops applying when the GAID is issued, and some duties have six months from issuance. Some secondary sources give 19 September 2025 as its effective date." }),
       L({ title: "Nigeria Data Protection Regulation 2019", short: "NDPR", number: "NITDA 2019", kind: "regulation", status: "in-force", enacted: "2019-01-25", effective: "2019-01-25", src: "ng-ndpa", note: "Continues where not inconsistent with the NDPA." })
     ],
     regulators: [{ name: "Nigeria Data Protection Commission (NDPC)", url: "https://ndpc.gov.ng/", complaint: "https://ndpc.gov.ng/", powers: "Registration, investigations, compliance orders, fines." }],
@@ -136,8 +136,7 @@
     timeline: [
       E("2019-01-25", "rules", "Nigeria Data Protection Regulation (NDPR) issued", "ng-ndpa"),
       E("2023-06-12", "enacted", "Nigeria Data Protection Act signed into law", "ng-ndpa"),
-      E("2025-03-20", "rules", "GAID 2025 issued by the NDPC", "ng-ndpa"),
-      E("2025-09-19", "effective", "GAID 2025 takes effect", "ng-ndpa")
+      E("2025-03-20", "rules", "GAID 2025 issued by the NDPC; it replaces the NDPR 2019", "ng-ndpa", "Some duties have six months from issuance.")
     ],
     related: [],
     review: DRAFT()
@@ -242,10 +241,10 @@
       reachText: T("Applies outside China where the purpose is to provide products/services to individuals in China or to analyse/assess their behaviour.", "cn-npc", "PIPL Art. 3(2)") },
     laws: [
       L({ title: "Personal Information Protection Law", short: "PIPL", number: "Order No. 91 (2021)", enacted: "2021-08-20", effective: "2021-11-01", src: "cn-npc", lang: "zh" }),
-      L({ title: "Data Security Law", short: "DSL", number: "Order No. 84 (2021)", enacted: "2021-06-10", effective: "2021-09-01", src: "cn-npc", lang: "zh" }),
+      L({ title: "Data Security Law", short: "DSL", number: "Order No. 84 (2021)", enacted: "2021-06-10", effective: "2021-09-01", src: "cn-npc", lang: "zh", note: "China's framework law on data security. It sets up data classification and grading, gives stricter protection to 'important data' and 'core data', makes organisations that handle data run a data-security management system, and bars giving data stored in China to foreign courts or law-enforcement bodies without Chinese government approval." }),
       L({ title: "Cybersecurity Law (amended)", short: "CSL", number: "Order No. 53 (2016), amended 28 Oct 2025", enacted: "2016-11-07", effective: "2017-06-01", src: "cn-npc", lang: "zh", note: "Amendments effective 1 Jan 2026: fines up to RMB 10m for entities and RMB 1m for responsible individuals in particularly serious cases." }),
       L({ title: "Network Data Security Management Regulations", short: "NDSMR", number: "State Council Decree No. 790", kind: "regulation", enacted: "2024-09-24", effective: "2025-01-01", src: "cn-cac", lang: "zh" }),
-      L({ title: "Provisions on Promoting and Regulating Cross-Border Data Flows", short: "CBDF Provisions", number: "CAC Order No. 16", kind: "regulation", enacted: "2024-03-22", effective: "2024-03-22", src: "cn-cac", lang: "zh" })
+      L({ title: "Provisions on Promoting and Regulating Cross-Border Data Flows", short: "CBDF Provisions", number: "CAC Order No. 16", kind: "regulation", enacted: "2024-03-22", effective: "2024-03-22", src: "cn-cac", lang: "zh", note: "CAC rules that ease the PIPL's cross-border transfer requirements. Several common transfers need no security assessment, standard contract or certification: for example, transfers needed to perform a contract with the individual, for cross-border HR management or in an emergency, and, for operators that aren't critical information infrastructure operators, non-sensitive personal information of fewer than 100,000 people a year. A security assessment is needed above 1 million people's personal information, or 10,000 people's sensitive personal information, a year." })
     ],
     regulators: [
       { name: "Cyberspace Administration of China (CAC)", url: "https://www.cac.gov.cn/", complaint: "https://www.12377.cn/", powers: "Lead regulator: security assessments, standard-contract filings, investigations, penalties." },

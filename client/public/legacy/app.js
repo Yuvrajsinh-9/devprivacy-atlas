@@ -366,7 +366,7 @@
       <summary class="fold-sum">Verification log <span class="fold-n">· ${checks.length} check${checks.length === 1 ? "" : "s"}${unresolved ? ` · ${unresolved} unresolved` : ""}</span></summary>
       <div class="fold-body"><p class="small muted">Source-checked ${fmtDate(j.review.sourceChecked)} · automated research, not a legal review</p>
       <div class="table-wrap"><table><thead><tr><th>Result</th><th>Claim checked</th><th>Finding</th><th>Evidence</th></tr></thead>
-      <tbody>${checks.map(c => `<tr><td>${c.verdict === "confirmed" ? `<span class="chip tone-ok">Confirmed</span>` : c.verdict === "corrected" ? `<span class="chip tone-info">Corrected</span>` : `<span class="chip tone-warn">Unresolved</span>`}</td><td class="small">${esc(c.claim)}</td><td class="small">${esc(c.fact)}</td><td class="small" style="white-space:nowrap"><a href="${esc(c.url)}" target="_blank" rel="noopener">${c.official ? "Official source" : "Secondary source"} ↗</a></td></tr>`).join("")}</tbody></table></div></div>
+      <tbody>${checks.map(c => `<tr><td>${c.verdict === "confirmed" ? `<span class="chip tone-ok">Confirmed</span>` : c.verdict === "corrected" ? `<span class="chip tone-info">Corrected</span>` : `<span class="chip tone-warn">Unresolved</span>`}</td><td class="small">${esc(c.claim)}</td><td class="small">${esc(c.fact)}${c.checked && c.checked !== A.VERIFY_DATE ? ` <span class="muted">(checked ${fmtDate(c.checked)})</span>` : ""}</td><td class="small" style="white-space:nowrap"><a href="${esc(c.url)}" target="_blank" rel="noopener">${c.official ? "Official source" : "Secondary source"} ↗</a></td></tr>`).join("")}</tbody></table></div></div>
     </details></section>` : ""}
 
     <section class="section"><details class="fold fold-sec">

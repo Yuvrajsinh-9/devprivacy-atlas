@@ -69,8 +69,9 @@ test("an act entry has every required field", async () => {
 test("flagged=true returns only entries with flags, and flags list them", async () => {
   const { body } = await get("/entries?flagged=true&limit=200");
   assert.ok(body.total > 0 && body.items.every(e => e.flags.length > 0));
-  const f = await get("/flags?code=date-ambiguity");
-  assert.ok(f.body.items.some(x => x.entryId === "law-uk-uk-gdpr"));
+  const f = await get("/flags?code=not-in-force");
+  assert.ok(f.body.items.length > 0 && f.body.items.every(x => x.code === "not-in-force"));
+  assert.ok(f.body.items.some(x => x.entryId === "law-eu-digital-omnibus"));
   assert.equal(f.body.global.length, 2);
 });
 
@@ -108,6 +109,6 @@ test("a URL with broken encoding is a JSON 400, not a server error", async () =>
 test("dataset serves the full records the existing pages use", async () => {
   const { body } = await get("/dataset");
   assert.equal(body.J.length, 22);
-  assert.equal(Object.keys(body.SOURCES).length, 85);
+  assert.equal(Object.keys(body.SOURCES).length, 87);
   assert.ok(body.TOPICS && body.VERIFY && body.GRID);
 });

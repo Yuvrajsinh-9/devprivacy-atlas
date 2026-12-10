@@ -52,7 +52,7 @@ ATLAS.RIGHTS = {
     laws: [
       L({ title: "General Data Protection Regulation", short: "EU GDPR", number: "Regulation (EU) 2016/679", enacted: "2016-04-27", effective: "2018-05-25", src: "eu-gdpr" }),
       L({ title: "ePrivacy Directive (cookies, e-marketing)", short: "ePrivacy", number: "Directive 2002/58/EC, as amended", kind: "directive", enacted: "2002-07-12", effective: "2003-10-31", src: "eu-eprivacy", note: "Implemented through national laws (e.g. Germany's TDDDG)." }),
-      L({ title: "Digital Omnibus — targeted amendments to GDPR and cookie rules", short: "Digital Omnibus", number: "COM(2025) 837 · 2025/0360(COD)", kind: "proposal", status: "proposed", enacted: null, effective: null, src: "eu-omnibus-oeil", note: "Proposal only. Council mandate agreed 21 Oct 2026; Parliament committee vote pending (as of Nov 2026)." }),
+      L({ title: "Digital Omnibus — targeted amendments to GDPR and cookie rules", short: "Digital Omnibus", number: "COM(2025) 837 · 2025/0360(COD)", kind: "proposal", status: "proposed", enacted: null, effective: null, src: "eu-omnibus-oeil", note: "Proposal only. Council mandate agreed 21 Oct 2026; Parliament committee vote still pending as of 10 Dec 2026." }),
       L({ title: "GDPR Procedural Regulation (cross-border enforcement)", short: "GDPR Procedural Reg.", number: "Regulation (EU) 2025/2518", status: "adopted", enacted: "2025-11-26", effective: "2027-04-02", src: "eu-procreg", note: "In force 1 Jan 2026; applies from 2 Apr 2027." })
     ],
     regulators: [
@@ -148,7 +148,7 @@ ATLAS.RIGHTS = {
       estab: T("Applies to processing in the context of a UK establishment.", "uk-gdpr", "Art. 3(1)"),
       reachText: T("Applies to non-UK organisations offering goods/services to, or monitoring, people in the UK.", "uk-gdpr", "Art. 3(2)") },
     laws: [
-      L({ title: "UK General Data Protection Regulation", short: "UK GDPR", number: "Retained Regulation (EU) 2016/679, as amended", enacted: "2016-04-27", effective: "2021-01-01", src: "uk-gdpr", note: "Domestic UK law since the end of the Brexit transition — a separate instrument from EU GDPR." }),
+      L({ title: "UK General Data Protection Regulation", short: "UK GDPR", number: "Retained Regulation (EU) 2016/679, as amended", enacted: "2016-04-27", effective: "2021-01-01", src: "uk-gdpr", note: "Text adopted by the EU on 27 April 2016 as Regulation (EU) 2016/679. The European Union (Withdrawal) Act 2018 kept it as UK law from the end of the Brexit transition period (11pm on 31 December 2020), so it applies as the UK GDPR from 1 January 2021. It is now a separate instrument from the EU GDPR and has been amended separately, most recently by the Data (Use and Access) Act 2025." }),
       L({ title: "Data Protection Act 2018", short: "DPA 2018", number: "2018 c. 12", enacted: "2018-05-23", effective: "2018-05-25", src: "uk-dpa" }),
       L({ title: "Privacy and Electronic Communications Regulations", short: "PECR", number: "SI 2003/2426", kind: "regulation", enacted: "2003-09-18", effective: "2003-12-11", src: "uk-pecr" }),
       L({ title: "Data (Use and Access) Act 2025", short: "DUAA", number: "2025 c. 18", status: "in-force", enacted: "2025-06-19", effective: "2026-02-05", src: "uk-duaa", note: "First provisions 20 Aug 2025; main data-protection changes 5 Feb 2026 (SI 2026/82); complaints regime 19 June 2026." })
@@ -201,7 +201,7 @@ ATLAS.RIGHTS = {
   ATLAS.J.push({
     id: "IN", name: "India", flag: "🇮🇳", iso: "IN", region: "Asia-Pacific", legalSystem: "Common law", currency: "INR", status: "phasing-in",
     headline: "Digital Personal Data Protection Act 2023 + DPDP Rules 2025. Consent-centric, no 'sensitive data' tier, strong children's protections.",
-    statusNote: "DPDP Rules, 2025 (G.S.R. 846(E)) were notified on 13 Nov 2025. Board provisions applied immediately; Consent Manager registration from 13 Nov 2026; notice, consent, security, breach, rights and children's duties — and penalties — from 13 May 2027. A Jan 2026 proposal to shorten the 18-month window was not adopted. Board members had not been appointed as of Nov 2026.",
+    statusNote: "DPDP Rules, 2025 (G.S.R. 846(E)) were notified on 13 Nov 2025. Board provisions applied immediately; Consent Manager registration from 13 Nov 2026; notice, consent, security, breach, rights and children's duties — and penalties — from 13 May 2027. A Jan 2026 proposal to shorten the 18-month window was not adopted. The Board's portal, dpbi.gov.in, opened on 14 Nov 2026; official sources show no Board members appointed as of 10 Dec 2026.",
     app: { kind: "general", reach: "yes",
       estab: T("Applies to processing of digital personal data within India (including data collected offline and later digitised).", "in-dpdp", "s. 3(a)"),
       reachText: T("Applies to processing outside India if connected to offering goods or services to Data Principals in India.", "in-dpdp", "s. 3(b)") },
@@ -211,7 +211,7 @@ ATLAS.RIGHTS = {
       L({ title: "IT Act s.43A & SPDI Rules, 2011", short: "SPDI Rules", number: "G.S.R. 313(E)", kind: "regulation", status: "being-replaced", enacted: "2011-04-11", effective: "2011-04-11", src: "in-indiacode", note: "Section 43A is omitted by DPDP Act s.44 on commencement — transitional." })
     ],
     regulators: [
-      { name: "Data Protection Board of India", url: "https://www.meity.gov.in/data-protection-framework", complaint: "https://www.meity.gov.in/data-protection-framework", powers: "Inquiries into breaches and complaints, directions, monetary penalties. Operates as a digital office. Established in law from 13 Nov 2025 (Chairperson + 4 Members); no appointments reported as of Nov 2026 and no official website yet." },
+      { name: "Data Protection Board of India", url: "https://dpbi.gov.in/", complaint: null, powers: "Inquiries into breaches and complaints, directions, monetary penalties. Operates as a digital office. Established in law from 13 Nov 2025 (Chairperson + 4 Members); no appointments found in official sources as of 10 Dec 2026. Its portal, dpbi.gov.in, opened on 14 Nov 2026 for Consent Manager registration; its inquiry and penalty processes start on 13 May 2027." },
       { name: "Ministry of Electronics & IT (MeitY)", url: "https://www.meity.gov.in/", complaint: null, powers: "Rule-making; notifies Significant Data Fiduciaries and transfer restrictions." }
     ],
     topics: {
@@ -261,8 +261,8 @@ ATLAS.RIGHTS = {
       reachText: T("Sector laws apply by entity type and data (e.g. COPPA to online services directed at US children).", "us-coppa", "16 CFR 312") },
     laws: [
       L({ title: "Federal Trade Commission Act §5 (unfair or deceptive practices)", short: "FTC Act", number: "15 U.S.C. §45", enacted: "1914-09-26", effective: "1914-09-26", src: "us-ftc" }),
-      L({ title: "Children's Online Privacy Protection Act & Rule", short: "COPPA", number: "15 U.S.C. §6501; 16 CFR Part 312", kind: "regulation", enacted: "1998-10-21", effective: "2000-04-21", src: "us-coppa", note: "Amended Rule effective June 2025; compliance by April 2026." }),
-      L({ title: "HIPAA Privacy, Security & Breach Notification Rules", short: "HIPAA", number: "45 CFR Parts 160, 164", kind: "regulation", enacted: "1996-08-21", effective: "2003-04-14", src: "us-hipaa" }),
+      L({ title: "Children's Online Privacy Protection Rule", short: "COPPA", number: "16 CFR Part 312 (under 15 U.S.C. §§6501–6506)", kind: "regulation", enacted: "1999-11-03", effective: "2000-04-21", src: "us-coppa", note: "The FTC rule that puts the Children's Online Privacy Protection Act (enacted 21 October 1998) into effect. First issued 3 November 1999 and in force from 21 April 2000. The amended Rule took effect on 23 June 2025, with compliance required by 22 April 2026." }),
+      L({ title: "HIPAA Privacy, Security & Breach Notification Rules", short: "HIPAA", number: "45 CFR Parts 160, 164", kind: "regulation", enacted: "2000-12-28", effective: "2003-04-14", src: "us-hipaa", note: "Rules issued by HHS under the HIPAA statute (Public Law 104-191, signed 21 August 1996): the Privacy Rule (final rule published 28 December 2000; compliance from 14 April 2003), the Security Rule (published 20 February 2003; compliance from 20 April 2005) and the Breach Notification Rule (2009, under the HITECH Act), all updated by the 2013 Omnibus Rule." }),
       L({ title: "Gramm-Leach-Bliley Act & Safeguards Rule", short: "GLBA", number: "15 U.S.C. §6801; 16 CFR Part 314", enacted: "1999-11-12", effective: "2001-07-01", src: "us-glba" }),
       L({ title: "DOJ Data Security Program (bulk sensitive data & countries of concern)", short: "DOJ DSP", number: "28 CFR Part 202", kind: "regulation", enacted: "2025-01-08", effective: "2025-04-08", src: "us-doj-dsp" })
     ],
@@ -318,7 +318,7 @@ ATLAS.RIGHTS = {
     laws: [
       L({ title: "California Consumer Privacy Act, as amended by the California Privacy Rights Act", short: "CCPA/CPRA", number: "Cal. Civ. Code §1798.100 et seq.", enacted: "2018-06-28", effective: "2020-01-01", src: "us-ca-ccpa", note: "CPRA amendments operative 1 Jan 2023." }),
       L({ title: "CCPA Regulations — ADMT, risk assessments, cybersecurity audits", short: "CPPA Regs 2025", number: "Cal. Code Regs. tit. 11, §7000 et seq.", kind: "regulation", status: "phasing-in", enacted: "2025-09-22", effective: "2026-01-01", src: "us-ca-cppa", note: "Risk assessments from 1 Jan 2026 (attestations due 1 Apr 2028); ADMT from 1 Jan 2027; cybersecurity audit certifications due 1 Apr 2028/2029/2030 by revenue band." }),
-      L({ title: "Delete Act (data broker deletion platform 'DROP')", short: "Delete Act", number: "SB 362 (2023)", status: "in-force", enacted: "2023-10-10", effective: "2024-01-01", src: "us-ca-cppa" })
+      L({ title: "Delete Act (data broker deletion platform 'DROP')", short: "Delete Act", number: "SB 362 (2023)", status: "in-force", enacted: "2023-10-10", effective: "2024-01-01", src: "us-ca-cppa", note: "Requires data brokers to register with the California Privacy Protection Agency. Since 1 January 2026 consumers can ask every registered data broker to delete their personal information with one request through the Agency's Delete Request and Opt-out Platform (DROP). From 1 August 2026 brokers must process DROP requests at least every 45 days (every 30 days from 2027)." })
     ],
     regulators: [
       { name: "California Privacy Protection Agency (CPPA)", url: "https://cppa.ca.gov/", complaint: "https://cppa.ca.gov/webapplications/complaint", powers: "Rule-making, audits, administrative enforcement and fines." },
@@ -372,7 +372,7 @@ ATLAS.RIGHTS = {
       reachText: T("Thresholds: data of 100,000+ consumers per year, or 25,000+ consumers and revenue/discounts from selling personal data. Employee and B2B data excluded.", "us-co-cpa", "C.R.S. 6-1-1304(1)") },
     laws: [
       L({ title: "Colorado Privacy Act", short: "CPA", number: "C.R.S. 6-1-1301 et seq. (SB 21-190)", enacted: "2021-07-07", effective: "2023-07-01", src: "us-co-cpa" }),
-      L({ title: "Colorado Privacy Act Rules", short: "CPA Rules", number: "4 CCR 904-3", kind: "regulation", enacted: "2023-03-15", effective: "2023-07-01", src: "us-co-cpa" })
+      L({ title: "Colorado Privacy Act Rules", short: "CPA Rules", number: "4 CCR 904-3", kind: "regulation", enacted: "2023-02-23", effective: "2023-07-01", src: "us-co-cpa", note: "The Colorado Attorney General's rules for applying the Colorado Privacy Act: how to handle consumer rights requests, which universal opt-out signals to honour, what privacy notices must say, how to get valid consent, and how to carry out data protection assessments and profiling opt-outs. Amended versions took effect on 30 January 2025 and 1 December 2025." })
     ],
     regulators: [{ name: "Colorado Attorney General", url: "https://coag.gov/resources/colorado-privacy-act/", complaint: "https://coag.gov/file-complaint/", powers: "Enforcement (with district attorneys); rule-making." }],
     topics: {

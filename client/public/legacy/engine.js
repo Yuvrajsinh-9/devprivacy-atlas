@@ -12,7 +12,8 @@
   // Merge the verification log into each record's review metadata.
   Object.entries(A.VERIFY || {}).forEach(([id, items]) => {
     const j = A.byId[id]; if (!j) return;
-    j.review.sourceChecked = A.VERIFY_DATE;
+    // Latest check date: rows re-checked after the main pass carry their own `checked` date.
+    j.review.sourceChecked = items.reduce((d, v) => (v.checked && v.checked > d ? v.checked : d), A.VERIFY_DATE);
     j.review.checks = items;
   });
 

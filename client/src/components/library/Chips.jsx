@@ -28,10 +28,14 @@ export function ReviewChip({ review }) {
     : <span className="chip tone-warn" title="AI-assisted draft. Not yet verified by a legal reviewer against primary sources.">Draft · pending review</span>;
 }
 
-/** Year enacted. A missing year is shown as missing (and flagged), never estimated. */
-export function YearBadge({ year }) {
-  return year
-    ? <span className="lib-year" title="Year enacted or adopted">{year}</span>
+/** A bill that is still proposed, or lapsed before it passed, has no enactment date by definition. */
+export const isBill = status => !!status && ["proposed", "lapsed"].includes(status.code);
+
+/** Year enacted. A missing year is shown as missing (and flagged), never estimated; a bill says it isn't enacted. */
+export function YearBadge({ year, status }) {
+  if (year) return <span className="lib-year" title="Year enacted or adopted">{year}</span>;
+  return isBill(status)
+    ? <span className="lib-year none" title="A bill has no enactment date until it passes">Not enacted</span>
     : <span className="lib-year none" title="No enactment date in the draft knowledge base">Year —</span>;
 }
 

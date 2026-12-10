@@ -21,7 +21,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DRAFT = join(root, "knowledge-base", "draft");
 const OUT = join(root, "server", "data");
 const FILES = ["sources", "jurisdictions-a", "jurisdictions-b", "jurisdictions-c", "verification", "taxonomy"];
-const BUILT = "2026-12-04"; // date of the draft dataset (records drafted and source-checked)
+const BUILT = "2026-12-10"; // date of the draft dataset (records drafted 4 Dec 2026; flagged items re-checked 10 Dec 2026)
 
 /* ── 1. Load the draft files exactly as the browser did ───────────────────── */
 const ctx = { window: {} };
@@ -36,6 +36,8 @@ const byId = Object.fromEntries(A.J.map(j => [j.id, j]));
 const TOPIC = Object.fromEntries(A.TOPICS.map(t => [t.key, t]));
 const label = (list, id) => (list.find(x => x.id === id) || {}).label || id;
 const year = d => (d ? Number(String(d).slice(0, 4)) : null);
+/** "2026-12-10" → "10 Dec 2026" (source-check dates in flag messages). */
+const fmtDay = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const slug = l => (l.short || l.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const KIND = { statute: "Act / statute", regulation: "Regulation / rules", directive: "Directive", amendment: "Amendment", proposal: "Bill / proposal" };
 const jref = j => ({ id: j.id, name: j.parent && j.id.startsWith("US-") ? `${j.name}, US` : j.name, flag: j.flag, region: j.region });
@@ -84,12 +86,10 @@ const FLAG_TEXT = {
   "none-identified": "Some jurisdictions are recorded as having no such requirement. That is a negative finding with no source behind it.",
   "missing-source": "Cites a source id that isn't in the source registry."
 };
-/* Points a compliance reviewer should settle. They are observations, not corrections: the data is left as drafted. */
-const REVIEWER_NOTES = {
-  "law-uk-uk-gdpr": ["date-ambiguity", "warn", "Year enacted shows 2016, the adoption of the EU GDPR. The UK GDPR is retained EU law that became a separate UK instrument on 1 Jan 2021. Decide which date the record should carry."],
-  "law-us-hipaa": ["date-ambiguity", "warn", "Year enacted shows 1996 (the HIPAA statute), but the entry describes the Privacy, Security and Breach Notification Rules, which were issued as regulations later. Confirm which instrument and date the record means."],
-  "law-us-coppa": ["scope-ambiguity", "warn", "One entry combines the COPPA statute (1998) and the FTC's COPPA Rule (16 CFR Part 312) and is typed as a regulation. Confirm whether it should be split."]
-};
+/* Points a compliance reviewer should settle. They are observations, not corrections: the data is left as drafted.
+   Settled on 10 Dec 2026 (see the law notes): UK GDPR keeps its 2016 adoption date with the 2021 UK start explained;
+   HIPAA and COPPA are rules entries dated by their rules, with the statute named in the note. */
+const REVIEWER_NOTES = {};
 
 /* ── 3. Law entries (Laws category) ───────────────────────────────────────── */
 function lawModel(j, l) {
@@ -146,7 +146,8 @@ for (const j of A.J) {
   }
 }
 for (const e of entries) {
-  if (!e.dates.enacted) flag(e, "no-enacted-date", "warn", FLAG_TEXT["no-enacted-date"]);
+  // A bill (proposed, or lapsed before passing) has no enactment date by definition; that isn't missing data.
+  if (!e.dates.enacted && !["proposed", "lapsed"].includes(e.status.code)) flag(e, "no-enacted-date", "warn", FLAG_TEXT["no-enacted-date"]);
   if (["proposed", "lapsed", "adopted"].includes(e.status.code)) flag(e, "not-in-force", "info", FLAG_TEXT["not-in-force"]);
   if (e.citation && e.citation.missing) flag(e, "missing-source", "danger", FLAG_TEXT["missing-source"]);
   else if (e.citation && e.citation.tier !== 1) flag(e, "guidance-citation", "info", FLAG_TEXT["guidance-citation"]);
@@ -203,7 +204,11 @@ for (const j of A.J) {
       flags: []
     };
     if (obligations.some(o => !o.citation)) flag(e, "uncited-statement", "warn", FLAG_TEXT["uncited-statement"]);
-    if (e.citation.hostedBy) flag(e, "website-not-own", "warn", `The website listed for this regulator is a page published by ${e.citation.hostedBy}, not the regulator's own site. Confirm whether the regulator has an official website.`);
+    if (e.citation.hostedBy) {
+      // `noOwnSite` = the date a source check found no website of the regulator's own: a checked fact, not an open question.
+      if (r.noOwnSite) flag(e, "website-not-own", "info", `No website of its own found (checked ${fmtDay(r.noOwnSite)}). The link goes to a page about it published by ${e.citation.hostedBy}.`);
+      else flag(e, "website-not-own", "warn", `The website listed for this regulator is a page published by ${e.citation.hostedBy}, not the regulator's own site. Confirm whether the regulator has an official website.`);
+    }
     entries.push(e);
   });
 }
@@ -285,10 +290,12 @@ for (const [jid, items] of Object.entries(A.VERIFY)) {
     const problem = v.verdict === "unresolved" ? "unresolved" : !v.official ? "non-official" : null;
     if (!problem) continue;
     const j = byId[jid];
+    // The jurisdiction's main law, plus the regulator the row names (or, for older rows, any regulator if the claim is about one).
+    const aboutRegulator = e => (v.regulator ? e.name === v.regulator : /board|authority|office|commission/i.test(v.claim));
     const targets = entries.filter(e => e.jurisdiction && e.jurisdiction.id === jid &&
-      ((e.category === "laws" && e.id === `law-${jid.toLowerCase()}-${slug(j.laws[0])}`) || (e.category === "regulators" && /board|authority|office|commission/i.test(v.claim))));
+      ((e.category === "laws" && e.id === `law-${jid.toLowerCase()}-${slug(j.laws[0])}`) || (e.category === "regulators" && aboutRegulator(e))));
     const msg = problem === "unresolved"
-      ? `Open question from the 4 Dec 2026 source check: ${v.claim}. ${v.fact}`
+      ? `Open question from the ${fmtDay(v.checked || A.VERIFY_DATE)} source check: ${v.claim}. ${v.fact}`
       : `Supported only by a non-official source in the source check: ${v.claim}. Needs a Tier 1 or 2 source.`;
     for (const e of targets) flag(e, problem === "unresolved" ? "unresolved-fact" : "non-official-evidence", "warn", msg);
     if (!targets.length) report.push({ entryId: null, entryName: v.claim, jurisdiction: j.name, category: "-", code: problem === "unresolved" ? "unresolved-fact" : "non-official-evidence", severity: "warn", message: msg });

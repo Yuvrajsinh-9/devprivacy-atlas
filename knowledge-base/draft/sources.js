@@ -67,6 +67,7 @@ ATLAS.TIERS = {
     S("us-va-cdpa", 1, "Virginia Law (Code of Virginia)", "Consumer Data Protection Act — Va. Code § 59.1-575 et seq.", "https://law.lis.virginia.gov/vacodefull/title59.1/chapter53/"),
     S("us-ct-ctdpa", 1, "Connecticut General Assembly", "Connecticut Data Privacy Act — Chapter 743jj", "https://www.cga.ct.gov/current/pub/chap_743jj.htm"),
     S("us-ct-ag", 2, "Connecticut Attorney General", "The Connecticut Data Privacy Act — guidance", "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act"),
+    S("us-ct-pa26-64", 1, "Connecticut General Assembly", "Public Act 26-64 (SB 4, 2026) — amends the Connecticut Data Privacy Act", "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00064-R00SB-00004-PA.PDF"),
     S("us-tx-tdpsa", 1, "Texas Constitution and Statutes", "Texas Data Privacy and Security Act — Bus. & Com. Code ch. 541", "https://statutes.capitol.texas.gov/Docs/BC/htm/BC.541.htm"),
     S("us-tx-ag", 2, "Texas Attorney General", "Consumer privacy rights — TDPSA", "https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint/consumer-privacy-rights/texas-data-privacy-and-security-act"),
 
@@ -89,6 +90,7 @@ ATLAS.TIERS = {
     S("sg-pdpc", 2, "Personal Data Protection Commission", "PDPC advisory guidelines", "https://www.pdpc.gov.sg/"),
     S("au-privacy", 1, "Federal Register of Legislation", "Privacy Act 1988 (Cth) — latest compilation", "https://www.legislation.gov.au/C2004A03712/latest/text"),
     S("au-oaic", 2, "Office of the Australian Information Commissioner", "OAIC guidance — APPs and Notifiable Data Breaches", "https://www.oaic.gov.au/privacy"),
+    S("au-cop-code", 2, "Office of the Australian Information Commissioner", "Children's Online Privacy Code — registered Code, explanatory statement and timeline", "https://www.oaic.gov.au/privacy/privacy-registers/privacy-codes/childrens-online-privacy-code"),
 
     // ── Middle East
     S("ae-legislation", 1, "UAE Legislation portal", "Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data", "https://uaelegislation.gov.ae/"),

@@ -10,14 +10,14 @@
   ATLAS.J.push({
     id: "US-CT", name: "Connecticut", flag: "🇺🇸", iso: "US-CT", region: "Americas", legalSystem: "US state", currency: "USD", status: "in-force", parent: "US",
     headline: "Connecticut Data Privacy Act, significantly broadened by 2025 amendments (lower thresholds, sensitive-data trigger, profiling rights) in force from July 2026.",
-    statusNote: "SB 1295 (Public Act 25-113) amendments apply from 1 July 2026; impact-assessment duties from 1 Aug 2026. SB 4 (2026) amends the Act again from 1 Oct 2026, incl. a ban on selling precise geolocation data.",
+    statusNote: "SB 1295 (Public Act 25-113) amendments apply from 1 July 2026; impact-assessment duties from 1 Aug 2026. SB 4 (2026), Public Act 26-64, amends the Act again from 1 Oct 2026, incl. a ban on selling precise geolocation data.",
     app: { kind: "us-state", reach: "threshold", threshold: "ct",
       estab: T("Persons conducting business in Connecticut or targeting Connecticut residents.", "us-ct-ctdpa", "§42-516"),
       reachText: T("From July 2026: data of 35,000+ consumers, OR controls/processes any sensitive data, OR offers personal data for sale.", "us-ct-ag", "SB 1295 (2025)") },
     laws: [
       L({ title: "Connecticut Data Privacy Act", short: "CTDPA", number: "Conn. Gen. Stat. §42-515 et seq. (Public Act 22-15)", enacted: "2022-05-10", effective: "2023-07-01", src: "us-ct-ctdpa" }),
-      L({ title: "CTDPA amendments (thresholds, sensitive data, profiling, minors)", short: "SB 1295", number: "Public Act 25-113", kind: "amendment", enacted: "2025-06-24", effective: "2026-07-01", src: "us-ct-ag", note: "Signing date reported as 24 or 25 June 2025." }),
-      L({ title: "CTDPA amendments (precise geolocation sale ban and other changes)", short: "SB 4 (2026)", number: "2026 session", kind: "amendment", enacted: "2026-05-27", effective: "2026-10-01", src: "us-ct-ag" })
+      L({ title: "CTDPA amendments (thresholds, sensitive data, profiling, minors)", short: "SB 1295", number: "Public Act 25-113", kind: "amendment", enacted: "2025-06-24", effective: "2026-07-01", src: "us-ct-ag", note: "Amends the CTDPA from 1 July 2026: lower applicability thresholds (35,000 consumers, any sensitive-data processing, or any sale of personal data), profiling rights, and a ban on targeted advertising to and sale of the personal data of minors. Signed 24 June 2025." }),
+      L({ title: "CTDPA amendments (precise geolocation sale ban and other changes)", short: "SB 4 (2026)", number: "Public Act 26-64", kind: "amendment", enacted: "2026-05-27", effective: "2026-10-01", src: "us-ct-pa26-64", note: "Amends the CTDPA again from 1 October 2026. Among other changes, controllers and third parties may no longer sell a consumer's precise geolocation data (with limited exceptions). Signed 27 May 2026." })
     ],
     regulators: [{ name: "Connecticut Attorney General", url: "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act", complaint: "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act", powers: "Exclusive enforcement under CUTPA." }],
     topics: {
@@ -46,7 +46,7 @@
       E("2024-10-01", "amendment", "Consumer health data and minors' amendments (SB 3) take effect", "us-ct-ag"),
       E("2025-01-01", "effective", "Universal opt-out mechanisms must be honoured; cure period ends", "us-ct-ag"),
       E("2026-07-01", "amendment", "SB 1295 amendments take effect: 35k threshold, sensitive-data trigger, profiling rights, minors' ban", "us-ct-ag"),
-      E("2026-10-01", "amendment", "SB 4 (2026) amendments take effect, incl. ban on selling precise geolocation data", "us-ct-ag")
+      E("2026-10-01", "amendment", "SB 4 (2026) amendments take effect, incl. ban on selling precise geolocation data", "us-ct-pa26-64")
     ],
     related: [{ id: "US", rel: "Federal layer" }],
     review: DRAFT("2027-01-04")
@@ -102,7 +102,7 @@
       L({ title: "Personal Information Protection and Electronic Documents Act", short: "PIPEDA", number: "S.C. 2000, c. 5", enacted: "2000-04-13", effective: "2001-01-01", src: "ca-pipeda" }),
       L({ title: "Quebec private-sector privacy act, as modernised by Law 25", short: "Quebec Law 25", number: "CQLR c. P-39.1", enacted: "2021-09-22", effective: "2023-09-22", src: "ca-qc-law", lang: "fr", note: "Phased: 2022, 2023, 2024." }),
       L({ title: "Digital Charter Implementation Act (Bill C-27)", short: "Bill C-27", number: "44th Parliament", kind: "proposal", status: "lapsed", enacted: null, effective: null, src: "ca-opc", note: "Died on the order paper, January 2025." }),
-      L({ title: "Bill C-36 — Protecting Privacy and Consumer Data Act", short: "Bill C-36", number: "45th Parliament, 1st session", kind: "proposal", status: "proposed", enacted: null, effective: null, src: "ca-c36", note: "Introduced 15 June 2026; second reading. Drops AIDA and the separate privacy tribunal." })
+      L({ title: "Bill C-36 — Protecting Privacy and Consumer Data Act", short: "Bill C-36", number: "45th Parliament, 1st session", kind: "proposal", status: "proposed", enacted: null, effective: null, src: "ca-c36", note: "Introduced 15 June 2026; at second reading in the House of Commons (last debated 30 Nov 2026). Drops AIDA and the separate privacy tribunal." })
     ],
     regulators: [
       { name: "Office of the Privacy Commissioner of Canada (OPC)", url: "https://www.priv.gc.ca/", complaint: "https://www.priv.gc.ca/en/report-a-concern/", powers: "Investigations, compliance agreements, Federal Court applications (no direct fining power under PIPEDA)." },
@@ -134,7 +134,7 @@
       E("2023-09-22", "effective", "Quebec Law 25 main obligations (PIAs, consent, transparency, penalties)", "ca-qc-cai"),
       E("2024-09-22", "effective", "Quebec data portability right in force", "ca-qc-cai"),
       E("2025-01-06", "proposal", "Bill C-27 dies when Parliament is prorogued", "ca-opc"),
-      E("2026-06-15", "proposal", "Bill C-36 (Protecting Privacy and Consumer Data Act) introduced", "ca-c36", "At second reading as of Nov 2026.")
+      E("2026-06-15", "proposal", "Bill C-36 (Protecting Privacy and Consumer Data Act) introduced", "ca-c36", "At second reading (last debated 30 Nov 2026).")
     ],
     related: [],
     review: DRAFT()
@@ -319,7 +319,7 @@
   ATLAS.J.push({
     id: "AU", name: "Australia", flag: "🇦🇺", iso: "AU", region: "Asia-Pacific", legalSystem: "Common law", currency: "AUD", status: "in-force",
     headline: "Privacy Act 1988 and the 13 Australian Privacy Principles, reformed in 2024: statutory privacy tort, tiered penalties, ADM transparency and a Children's Online Privacy Code.",
-    statusNote: "Automated-decision transparency obligations and the Children's Online Privacy Code deadline fall on 10 December 2026. Further 'tranche 2' reforms remain under consideration.",
+    statusNote: "Automated-decision transparency obligations apply from 10 December 2026. The OAIC registered the Children's Online Privacy Code on 10 December 2026; it applies from 10 December 2027. Further 'tranche 2' reforms remain under consideration.",
     app: { kind: "general", reach: "yes",
       estab: T("Applies to Australian Government agencies and organisations with annual turnover over A$3 million (plus some small businesses, e.g. health providers and data traders).", "au-privacy", "s. 6C–6D"),
       reachText: T("Applies to foreign organisations carrying on business in Australia ('Australian link').", "au-privacy", "s. 5B") },
@@ -340,7 +340,7 @@
       dpo: T("Agencies must have a privacy officer; not mandatory for organisations.", "au-oaic", "APP Code"),
       transfers: T("Before disclosing overseas, take reasonable steps so the recipient complies with the APPs; the discloser stays accountable unless an exception applies. 2024 reforms allow prescribed 'whitelist' countries.", "au-privacy", "APP 8; s. 16C"),
       retention: T("Destroy or de-identify information no longer needed.", "au-privacy", "APP 11.2"),
-      children: T("The OAIC must register a Children's Online Privacy Code by 10 Dec 2026 (exposure draft released 31 Mar 2026; registration not confirmed at last check). Separately, under-16 social media account restrictions apply from 10 Dec 2025 (penalties up to A$49.5m).", "au-oaic", "POLA Act 2024"),
+      children: T("The OAIC registered the Children's Online Privacy Code on 10 Dec 2026. From 10 Dec 2027 it adds protections for the personal information of children (under 18) using online services such as games, educational apps, AI chatbots and social media. Separately, under-16 social media account restrictions apply from 10 Dec 2025 (penalties up to A$49.5m).", "au-cop-code", "Privacy (Children's Online Privacy) Code 2026"),
       sensitive: T("Consent required to collect sensitive information (health, biometric, racial origin, etc.) unless an exception applies.", "au-privacy", "APP 3.3"),
       tracking: T("Direct marketing opt-outs (APP 7); Spam Act 2003 requires consent for commercial electronic messages.", "au-privacy", "APP 7"),
       registration: null, representative: null,
@@ -357,7 +357,9 @@
       E("2024-12-10", "enacted", "Privacy and Other Legislation Amendment Act 2024 receives assent", "au-privacy"),
       E("2025-06-10", "effective", "Statutory tort for serious invasions of privacy commences", "au-privacy"),
       E("2025-12-10", "effective", "Social media minimum age (16) obligations apply", "au-oaic"),
-      E("2026-12-10", "effective", "ADM transparency in privacy policies (APP 1.7–1.9); Children's Online Privacy Code registration deadline", "au-privacy")
+      E("2026-12-10", "effective", "ADM transparency in privacy policies (APP 1.7–1.9) applies", "au-privacy"),
+      E("2026-12-10", "rules", "OAIC registers the Children's Online Privacy Code", "au-cop-code"),
+      E("2027-12-10", "effective", "Children's Online Privacy Code applies", "au-cop-code")
     ],
     related: [],
     review: DRAFT("2027-01-04")

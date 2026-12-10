@@ -12,7 +12,7 @@ export default function ActCard({ entry: e, jurisdiction }) {
       href={entryHref(e, jurisdiction)}
       title={e.shortName || e.name}
       sub={e.shortName ? e.name : e.number}
-      meta={<YearBadge year={e.yearEnacted} />}
+      meta={<YearBadge year={e.yearEnacted} status={e.status} />}
       foot={<>
         <Citation c={e.citation} />
         <span className="lib-count">{plural(e.obligationsCount, "obligation")}</span>

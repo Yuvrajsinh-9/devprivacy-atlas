@@ -5,7 +5,7 @@ import FlagCallout from "../components/library/FlagCallout.jsx";
 import JurisdictionTable from "../components/library/JurisdictionTable.jsx";
 import ObligationList from "../components/library/ObligationList.jsx";
 import { Coverage } from "../components/library/ReferenceCard.jsx";
-import { CategoryTag, JurisdictionTag, ReviewChip, StatusChip } from "../components/library/Chips.jsx";
+import { CategoryTag, isBill, JurisdictionTag, ReviewChip, StatusChip } from "../components/library/Chips.jsx";
 import { EmptyState, ErrorState, SkeletonCards, SlowNotice } from "../components/library/Feedback.jsx";
 import { getEntry, useApi } from "../lib/api.js";
 import { CATEGORY_META, fmtDate, plural, RISK_TONE } from "../lib/format.js";
@@ -41,7 +41,7 @@ function Glance({ e }) {
           <Row k="With a cited rule">{e.keyObligations.filter(r => !r.noneIdentified && r.citation && !r.citation.missing).length}</Row>
           <Row k="None identified">{e.keyObligations.filter(r => r.noneIdentified).length}</Row>
         </>}
-        {e.category !== "regulators" && e.jurisdiction && <Row k="Year enacted">{e.yearEnacted || <span className="gap">Not in the draft</span>}</Row>}
+        {e.category !== "regulators" && e.jurisdiction && <Row k={e.type === "regulation" ? "Year adopted" : "Year enacted"}>{e.yearEnacted || (isBill(e.status) ? "Not enacted (bill)" : <span className="gap">Not in the draft</span>)}</Row>}
         {e.dates && e.dates.effective && <Row k="Applies from">{fmtDate(e.dates.effective)}</Row>}
         {e.status && <Row k="Status"><StatusChip status={e.status} /></Row>}
         {e.incidentClock && <Row k="Incident clock">{e.incidentClock}</Row>}
@@ -103,7 +103,7 @@ export default function EntryPage({ route }) {
         <div className="lib-chips">
           <JurisdictionTag j={e.jurisdiction} link />
           {e.alsoAppliesIn && e.alsoAppliesIn.map(x => <JurisdictionTag key={x.id} j={x} link />)}
-          {e.yearEnacted ? <span className="lib-year">Enacted {e.yearEnacted}</span> : null}
+          {e.yearEnacted ? <span className="lib-year">{e.type === "regulation" ? "Adopted" : "Enacted"} {e.yearEnacted}</span> : null}
           <StatusChip status={e.status} />
           <ReviewChip review={e.review} />
         </div>

@@ -12,7 +12,7 @@ ATLAS.VERIFY_DATE = "2026-12-04";
 ATLAS.VERIFY = {
   EU: [
     { verdict: "corrected", claim: "DPF General Court ruling — 'appeal possible'", fact: "Appeal lodged 31 Oct 2025 as C-703/25 P; pending before the Court of Justice. DPF adequacy remains in force.", url: "https://eur-lex.europa.eu/eli/C/2025/6610/oj/eng", official: true },
-    { verdict: "confirmed", claim: "Digital Omnibus proposed 19 Nov 2025, still a proposal", fact: "COM(2025) 837, 2025/0360(COD). Council mandate 21 Oct 2026; Parliament committee vote pending.", url: "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)", official: true },
+    { verdict: "confirmed", claim: "Digital Omnibus proposed 19 Nov 2025, still a proposal", fact: "COM(2025) 837, 2025/0360(COD). Council mandate 21 Oct 2026; the Legislative Observatory still shows 'Awaiting committee decision'.", url: "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=2025/0360(COD)", official: true, checked: "2026-12-10" },
     { verdict: "corrected", claim: "GDPR procedural regulation (missing from the record)", fact: "Regulation (EU) 2025/2518 of 26 Nov 2025; in force 1 Jan 2026; applies from 2 Apr 2027. Added.", url: "https://www.efta.int/eea-lex/32025r2518", official: true }
   ],
   UK: [
@@ -30,12 +30,13 @@ ATLAS.VERIFY = {
     { verdict: "confirmed", claim: "DPDP Rules notified 13 Nov 2025", fact: "G.S.R. 846(E), 13 Nov 2025. Board provisions (Rules 1, 2, 17–21) in force on publication.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf", official: true },
     { verdict: "corrected", claim: "Phase dates (12 / 18 months)", fact: "Rule 4 from 13 Nov 2026; Rules 3, 5–16, 22–23 from 13 May 2027. A Jan 2026 proposal to shorten to 12 months was not adopted.", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf", official: true },
     { verdict: "confirmed", claim: "72-hour Board report; 1-year logs; 90-day grievances; penalty caps", fact: "Confirmed. Penalty caps apply only once obligations commence (13 May 2027).", url: "https://www.indiacode.nic.in/bitstream/123456789/22037/2/a2023-22.pdf", official: true },
-    { verdict: "unresolved", claim: "Data Protection Board constituted / website", fact: "Board exists in law; secondary trackers report no members appointed as of Nov 2026. No official Board website found.", url: "https://ppc.land/a-year-after-india-fixed-its-data-board-at-4-members-none-are-appointed/", official: false }
+    { verdict: "corrected", claim: "Data Protection Board website", fact: "The Board's portal, dpbi.gov.in, was launched on 14 Nov 2026 (first for Consent Manager registration). Its inquiry and penalty processes start on 13 May 2027.", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2336151", official: true, checked: "2026-12-10" },
+    { verdict: "unresolved", claim: "Data Protection Board members appointed", regulator: "Data Protection Board of India", fact: "No appointment found in official sources: the 14 Nov 2026 PIB release names no Chairperson and the Board's site lists no members. Secondary trackers also report none.", url: "https://dpbi.gov.in/data-protection-board/", official: true, checked: "2026-12-10" }
   ],
   AU: [
     { verdict: "confirmed", claim: "POLA Act 2024 dates (tort 10 Jun 2025; ADM 10 Dec 2026)", fact: "Confirmed (Act No. 128 of 2024).", url: "https://www.oaic.gov.au/privacy/your-privacy-rights/more-privacy-rights/statutory-tort-for-serious-invasions-of-privacy", official: true },
     { verdict: "confirmed", claim: "Social media minimum age from 10 Dec 2025", fact: "Confirmed; civil penalties up to A$49.5m.", url: "https://www.esafety.gov.au/about-us/industry-regulation/social-media-age-restrictions", official: true },
-    { verdict: "unresolved", claim: "Children's Online Privacy Code registered", fact: "Exposure draft 31 Mar 2026; registration by 10 Dec 2026 not yet confirmed — re-check after the deadline.", url: "https://www.oaic.gov.au/privacy/privacy-registers/privacy-codes/childrens-online-privacy-code", official: true }
+    { verdict: "corrected", claim: "Children's Online Privacy Code registered", fact: "Registered by the OAIC on 10 Dec 2026 as the Privacy (Children's Online Privacy) Code 2026; it applies from 10 Dec 2027.", url: "https://www.oaic.gov.au/news/media-centre/landmark-code-sets-new-standard-for-childrens-online-privacy", official: true, checked: "2026-12-10" }
   ],
   CN: [
     { verdict: "confirmed", claim: "Cybersecurity Law amendments effective 1 Jan 2026", fact: "Adopted 28 Oct 2025; fines up to RMB 10m (entity) / RMB 1m (individuals) in particularly serious cases.", url: "https://www.news.cn/politics/20251029/2ec381412f8a4b2381f350ba5d664f30/c.html", official: true },
@@ -60,20 +61,21 @@ ATLAS.VERIFY = {
     { verdict: "confirmed", claim: "DROP dates", fact: "Consumers from 1 Jan 2026; brokers processing from 1 Aug 2026 (every 45 days; 30 days from 2027).", url: "https://privacy.ca.gov/drop/", official: true }
   ],
   "US-CT": [
-    { verdict: "confirmed", claim: "SB 1295 / PA 25-113 effective 1 July 2026", fact: "Thresholds (35k / sensitive data / sale), profiling rights and minors' ban confirmed. Exact signing date (24 or 25 June 2025) unresolved.", url: "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act", official: true },
-    { verdict: "corrected", claim: "No later amendments", fact: "SB 4 (2026) signed 27 May 2026; further changes from 1 Oct 2026 incl. ban on selling precise geolocation.", url: "https://fpf.org/blog/the-connecticut-data-privacy-act-gets-an-overhaul-again/", official: false }
+    { verdict: "confirmed", claim: "SB 1295 / PA 25-113 effective 1 July 2026", fact: "Thresholds (35k / sensitive data / sale), profiling rights and minors' ban confirmed. Signed by the Governor on 24 June 2025 (the bill-status page; the Governor's notice is dated 25 June).", url: "https://portal.ct.gov/ag/sections/privacy/the-connecticut-data-privacy-act", official: true, checked: "2026-12-10" },
+    { verdict: "corrected", claim: "No later amendments", fact: "SB 4 (2026) became Public Act 26-64, approved 27 May 2026; its CTDPA changes take effect 1 Oct 2026, including a ban on controllers and third parties selling precise geolocation data.", url: "https://www.cga.ct.gov/2026/ACT/PA/PDF/2026PA-00064-R00SB-00004-PA.PDF", official: true, checked: "2026-12-10" }
   ],
   "US-VA": [
     { verdict: "corrected", claim: "SB 854 minors' amendment in effect", fact: "Enacted (§59.1-577.1, from 1 Jan 2026) but preliminarily enjoined since 27 Feb 2026; 4th Circuit appeal pending.", url: "https://law.lis.virginia.gov/vacode/title59.1/chapter53/section59.1-577.1/", official: true }
   ],
   "US-CO": [
-    { verdict: "confirmed", claim: "Minors (1 Oct 2025), biometric (1 July 2025), opt-out signals (1 July 2024)", fact: "Confirmed.", url: "https://leg.colorado.gov/bills/sb24-041", official: true }
+    { verdict: "confirmed", claim: "Minors (1 Oct 2025), biometric (1 July 2025), opt-out signals (1 July 2024)", fact: "Confirmed.", url: "https://leg.colorado.gov/bills/sb24-041", official: true },
+    { verdict: "corrected", claim: "CPA Rules adopted 15 Mar 2023", fact: "Adopted 23 Feb 2023 (15 Mar 2023 is the Attorney General's opinion date) and effective 1 Jul 2023. Amended versions effective 30 Jan 2025 and 1 Dec 2025.", url: "https://www.coloradosos.gov/CCR/DisplayRule.do?action=ruleinfo&ruleId=3396", official: true, checked: "2026-12-10" }
   ],
   "US-TX": [
     { verdict: "confirmed", claim: "TDPSA dates and breach deadlines", fact: "Effective 1 July 2024; opt-out signals from 1 Jan 2025; individuals within 60 days, AG within 30 days (250+ Texans).", url: "https://capitol.texas.gov/tlodocs/88R/billtext/html/HB00004F.htm", official: true }
   ],
   CA: [
-    { verdict: "corrected", claim: "'Watch for a reintroduced bill'", fact: "Bill C-36 (Protecting Privacy and Consumer Data Act) introduced 15 June 2026; at second reading.", url: "https://www.parl.ca/legisinfo/en/bill/45-1/c-36", official: true },
+    { verdict: "corrected", claim: "'Watch for a reintroduced bill'", fact: "Bill C-36 (Protecting Privacy and Consumer Data Act) introduced 15 June 2026; at second reading in the House of Commons (last debated 30 Nov 2026).", url: "https://www.parl.ca/legisinfo/en/bill/45-1/c-36", official: true, checked: "2026-12-10" },
     { verdict: "confirmed", claim: "Quebec Law 25 phases", fact: "22 Sept 2022, 2023 and 2024 confirmed.", url: "https://www.cai.gouv.qc.ca/protection-renseignements-personnels/sujets-et-domaines-dinteret/principaux-changements-loi-25", official: true }
   ],
   BR: [
@@ -82,13 +84,18 @@ ATLAS.VERIFY = {
     { verdict: "corrected", claim: "ANPD status", fact: "Law 15.352 of 25 Feb 2026 made ANPD a special regulatory agency.", url: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/L15352.htm", official: true }
   ],
   AE: [
-    { verdict: "unresolved", claim: "PDPL Executive Regulations / penalties issued", fact: "No official instrument found; secondary sources (late 2026) say neither has been issued. Reported merger of the Data Office into a new authority unconfirmed.", url: "https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws", official: true }
+    { verdict: "confirmed", claim: "PDPL Executive Regulations / penalties not yet issued", fact: "Neither is on the official UAE Legislation portal as of 10 Dec 2026; the PDPL's page there lists no implementing instrument.", url: "https://uaelegislation.gov.ae/en/legislations/1972", official: true, checked: "2026-12-10" },
+    { verdict: "corrected", claim: "Data Office merged into a new authority (unconfirmed)", fact: "Announced 14 June 2026: the Artificial Intelligence and Data Authority takes over the UAE Data Office's functions. No decree-law establishing it is on the legislation portal yet.", url: "https://mediaoffice.ae/en/news/2026/june/14-06/mohammed-bin-rashid-approves-establishing-artificial-intelligence-and-data-authority", official: true, checked: "2026-12-10" },
+    { verdict: "confirmed", claim: "No UAE Data Office website of its own", fact: "None found. The UAE Government portal's data-protection page describes the Office but links no site of its own.", url: "https://u.ae/en/about-the-uae/digital-uae/data/data-protection-laws", official: true, checked: "2026-12-10" },
+    { verdict: "corrected", claim: "ADGM Data Protection Regulations 2021 enacted 14 Feb 2021", fact: "Enacted 11 Feb 2021 and in force on publication, 14 Feb 2021.", url: "https://assets.adgm.com/download/assets/ADGM+Data+Protection+Regulations+2021+Updated.pdf/146aa34858b011efb99a36e29b0f3a63", official: true, checked: "2026-12-10" }
   ],
   SA: [
-    { verdict: "confirmed", claim: "PDPL dates, 72-hour breach notice, penalties", fact: "Confirmed via secondary sources (SDAIA pages unreachable). Draft amendments to Implementing Regulations consulted Oct 2026.", url: "https://www.clydeco.com/en/insights/2026/10/sdaia-publishes-draft-amendments-to-the-pdpl", official: false }
+    { verdict: "confirmed", claim: "PDPL dates, 72-hour breach notice, penalties", fact: "Confirmed on SDAIA's official pages: penalties in PDPL Art. 35–36; 72-hour notice in Implementing Regulation Art. 24 where the incident may cause harm; SDAIA's guide gives 14 Sep 2023 as the start and 14 Sep 2024 as the end of the grace period.", url: "https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/PDPL/", official: true, checked: "2026-12-10" },
+    { verdict: "confirmed", claim: "Draft amendments to the Implementing Regulation still a draft", fact: "Public consultation ran 6 Oct – 5 Nov 2026; the outcome has not been published and no amendment has been adopted.", url: "https://istitlaa.scbc.gov.sa/en/Transportation/NDMO/IRofPDPLAmendments2/Pages/default.aspx", official: true, checked: "2026-12-10" }
   ],
   NG: [
-    { verdict: "confirmed", claim: "GAID issued 20 Mar 2025; 72-hour breach; penalty cap", fact: "Confirmed in the official GAID text. 19 Sept 2025 effective date is from secondary reports.", url: "https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf", official: true },
+    { verdict: "confirmed", claim: "GAID issued 20 Mar 2025; 72-hour breach; penalty cap", fact: "Confirmed in the official GAID text.", url: "https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf", official: true },
+    { verdict: "corrected", claim: "GAID effective 19 Sept 2025", fact: "Not in the official text, which gives no separate commencement date: the NDPR 2019 stops applying on the GAID's issuance (Art. 3(3)) and some duties have six months from issuance. The 19 Sept 2025 date appears only in secondary sources.", url: "https://ndpc.gov.ng/wp-content/uploads/2025/03/NDP-ACT-GAID-2025-MARCH-20TH.pdf", official: true, checked: "2026-12-10" },
     { verdict: "corrected", claim: "GAID sets rights-request timelines", fact: "No general deadline; the grievance (SNAG) process requires a decision within 30 days or a shorter period set by the data subject.", url: "https://ndpc.gov.ng/wp-content/uploads/2025/07/NDP-ACT-GAID-2025-MARCH-20TH.pdf", official: true }
   ],
   KE: [

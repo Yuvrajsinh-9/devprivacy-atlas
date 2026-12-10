@@ -144,6 +144,7 @@ window.__siteTests = (async () => {
   const vlog = foldBy(/Verification log/), srcFold = foldBy(/Sources used on this page/);
   const inChecks = A.byId.IN.review.checks, inOpen = inChecks.filter(c => c.verdict === "unresolved").length;
   ok("Profile", "verification log starts folded, with its counts on the button", vlog && !vlog.open && vlog.querySelector("summary").textContent.includes(`${inChecks.length} checks`) && (!inOpen || vlog.querySelector("summary").textContent.includes(`${inOpen} unresolved`)), vlog && vlog.querySelector("summary").textContent);
+  ok("Profile", "rows re-checked after the main pass show their own date, and the page shows the latest check", vlog && /Members appointed[\s\S]*checked 10 Dec 2026/i.test(vlog.textContent) && /Facts source-checked\s*10 Dec 2026/.test($(".review-panel").textContent), $(".review-panel").textContent);
   ok("Profile", "sources start folded, with their count on the button", srcFold && !srcFold.open && srcFold.querySelector("summary").textContent.includes(String(srcFold.querySelectorAll("tbody tr").length)), srcFold && srcFold.querySelector("summary").textContent);
   ok("Profile", "What IT builds boxes stay open without a tag row", $$(".req .it-do").length > 5 && !$(".req .it-do .ld-tags"));
   window.dispatchEvent(new Event("beforeprint"));
@@ -424,13 +425,13 @@ window.__siteTests = (async () => {
   const stats = () => $$(".lib-hero .stat .n").map(n => n.textContent);
   const settled = () => !$(".lib-results.is-stale") && !$(".lib-skel") && !$(".lib-page-skel");
   await go("#/library", 50);
-  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,85" && $(".lib-global"));
+  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,87" && $(".lib-global"));
   ok("Library", "page renders with its title", $("#app h1") && document.title === "Library · DevPrivacy Atlas", document.title);
   ok("Library", "nav link is active", $('nav.main a[data-nav="library"].active'));
   ok("Library", "lists all 126 entries", /^126 entries/.test(count()), count());
   ok("Library", "four category sections", $$(".lib-section").length === 4, $$(".lib-section").length);
   ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
-  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,85", stats().join(","));
+  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,87", stats().join(","));
   ok("Library", "draft-content callout shown", /AI-assisted drafts/.test(text(".lib-global")));
   const libFold = $(".lib-global details.fold");
   ok("Library", "draft warning stays visible; source note and flag counts fold", /AI-assisted drafts/.test(text(".lib-global-lead")) && libFold && !libFold.open && /retrieval date/.test(libFold.textContent) && !$(".lib-global button.fchip"), text(".lib-global-lead"));
@@ -486,7 +487,14 @@ window.__siteTests = (async () => {
   ok("Library entry", "region filter narrows the table", await until(() => rows() > 0 && rows() < 22), rows());
   ok("Library entry", "practice guidance labelled as not law", /not a legal requirement/.test(text(".lib-guidance")));
   await go("#/library/entry/law-uk-uk-gdpr", 50);
-  ok("Library entry", "ambiguous date is flagged", await until(() => /Date needs a decision/.test(text(".lib-flags"))));
+  ok("Library entry", "UK GDPR explains its 2016 text and 2021 start, with no open date question", await until(() => /Withdrawal\) Act 2018/.test(text(".lib-summary-card")) && /Enacted 2016/.test(text(".lib-entry-head"))) && !/Date needs a decision/.test(text("#app")));
+  await go("#/library/entry/law-us-hipaa", 50);
+  ok("Library entry", "a rules entry says Adopted, not Enacted", await until(() => /Adopted 2000/.test(text(".lib-entry-head")) && /Year adopted\s*2000/.test(text(".lib-side"))), text(".lib-entry-head"));
+  await go("#/library/entry/law-ca-bill-c-36", 50);
+  ok("Library entry", "a bill says it isn't enacted, instead of calling the date missing", await until(() => /Year enacted\s*Not enacted \(bill\)/.test(text(".lib-side")) && !/Not in the draft|No enactment date/.test(text("#app"))), text(".lib-side"));
+  await go("#/library?cat=laws&j=CA", 50);
+  const billCard = () => $$(".lib-card").find(c => /Bill C-36/.test(c.textContent));
+  ok("Library", "a bill's card says Not enacted instead of Year —", await until(() => settled() && billCard() && billCard().querySelector(".lib-year").textContent === "Not enacted"), billCard() && billCard().querySelector(".lib-year").textContent);
   await go("#/library/entry/no-such-entry", 50);
   ok("Library entry", "unknown entry message", await until(() => /isn't in the knowledge base/.test(text("#app"))));
   await go("#/", 1200);
@@ -494,7 +502,7 @@ window.__siteTests = (async () => {
   const libRow = $$("#qres a").slice(-1)[0];
   ok("Library", "header search offers a library search", libRow && libRow.getAttribute("href") === "#/library?q=gdpr", libRow && libRow.getAttribute("href"));
   q.value = ""; q.dispatchEvent(new Event("input"));
-  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 85 sources · dataset built 4 Dec 2026", text("#ver"));
+  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 87 sources · dataset built 10 Dec 2026", text("#ver"));
 
   /* ── API ── */
   // A network error counts as a failed check (status 0) instead of stopping the whole run.
