@@ -184,7 +184,7 @@ tr:last-child td { border-bottom: 0; }
 
 /* Tile map */
 .map-card { padding: 18px 18px 14px; }
-.tilemap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 6px; }
+.tilemap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(6, auto); gap: 6px; }
 .tile { aspect-ratio: 1.15; border-radius: 8px; border: 1px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; line-height: 1.1; text-decoration: none; transition: transform .12s ease, box-shadow .12s ease; padding: 2px; text-align: center; }
 .tile .fl { font-size: 17px; line-height: 1; margin-bottom: 2px; }
 .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }

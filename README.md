@@ -37,7 +37,7 @@ All responses are JSON. Base path `/api/v1`.
 | `GET /entries` | list, search and filter: `category`, `jurisdiction` (e.g. `IN`, `US-CA`), `type`, `q`, `flagged=1`, `page`, `limit` (≤200). Includes facet counts per category, type and region |
 | `GET /entries/:id` | one entry with all obligations and citations, plus related entries. `?jurisdiction=UK` narrows a topic reference to one country |
 | `GET /search?q=` | quick search across every category (≤50 results) |
-| `GET /jurisdictions` | the 22 jurisdictions with law and regulator counts |
+| `GET /jurisdictions` | the 32 jurisdictions with law and regulator counts |
 | `GET /jurisdictions/:id` | one jurisdiction record and its library entries |
 | `GET /flags` | content flags raised while building the knowledge base (`severity`, `code` filters) |
 | `GET /dataset` | the full dataset the explorer, starter, checklist, compare and law-file pages use |
@@ -88,7 +88,7 @@ api/index.js                      Vercel serverless function wrapping the Expres
 .env.example                      optional settings for the API and the Vite proxy
 scripts/dev.mjs                   `npm run dev`: API and React dev server together
 
-knowledge-base/draft/             the draft knowledge base: sources, jurisdictions-{a,b,c}, verification log, taxonomy
+knowledge-base/draft/             the draft knowledge base: sources, jurisdictions-{a,b,c,d}, verification log, taxonomy
 docs/content-flags.md             generated: ambiguous or unsourced content, flagged instead of guessed
 
 server/scripts/build-kb.mjs       draft knowledge base → server/data/atlas.json + library.json + flags report

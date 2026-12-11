@@ -139,3 +139,90 @@ test("India: the DPDP (Removal of Difficulties) Order, 2026 is on the timeline w
   assert.match(ev.title, /Removal of Difficulties\) Order, 2026/);
   assert.equal(atlas.SOURCES["in-dpdp-rdo-2026"].tier, 1);
 });
+
+/* ── Ten countries added 11 Dec 2026 ── */
+const NEW = ["CH", "NZ", "AR", "ID", "MX", "CL", "IL", "TR", "VN", "PH"];
+const TOPIC_KEYS = atlas.TOPICS.map(t => t.key);
+/** Every source id a record cites: topics, applicability, laws, timeline, situation rules. */
+const citedBy = j => [
+  ...Object.values(j.topics).filter(Boolean).map(t => t.cite && t.cite.src),
+  j.app.estab && j.app.estab.cite && j.app.estab.cite.src, j.app.reachText && j.app.reachText.cite && j.app.reachText.cite.src,
+  ...j.laws.map(l => l.src), ...j.timeline.map(e => e.src), ...(j.sector || []).map(s => s.src)
+].filter(Boolean);
+
+test("ten new countries have full, cited profiles", () => {
+  for (const id of NEW) {
+    const j = jur(id);
+    assert.ok(j, `${id} record exists`);
+    assert.ok(j.laws.length >= 1 && j.regulators.length >= 1, `${id} has a law and a regulator`);
+    for (const k of TOPIC_KEYS) {
+      const v = j.topics[k];
+      assert.ok(v === null || (v.text && v.cite && atlas.SOURCES[v.cite.src]), `${id}.${k} is cited or confirmed as none`);
+    }
+    assert.ok(j.timeline.length >= 3 && j.timeline.every(e => atlas.SOURCES[e.src]), `${id} timeline is cited`);
+    assert.equal(j.review.status, "draft");
+    assert.equal(j.review.drafted, "2026-12-11");
+    assert.ok((atlas.VERIFY[id] || []).length >= 2, `${id} has verification rows`);
+  }
+});
+
+test("new countries cite only official sources (Tier 1 or 2)", () => {
+  for (const id of NEW) {
+    const j = jur(id);
+    assert.ok(j, `${id} record exists`);
+    for (const src of citedBy(j)) assert.ok([1, 2].includes(atlas.SOURCES[src] && atlas.SOURCES[src].tier), `${id} cites ${src} at Tier 1 or 2`);
+  }
+});
+
+test("no new law is shown in force before it applies", () => {
+  for (const id of NEW) {
+    const j = jur(id);
+    assert.ok(j, `${id} record exists`);
+    for (const l of j.laws) if (l.effective && l.effective > "2026-12-11") assert.notEqual(l.status, "in-force", `${id} ${l.short} starts ${l.effective}`);
+  }
+});
+
+test("new countries' library entries carry no warn or danger flags", () => {
+  const mine = lib.entries.filter(e => e.jurisdiction && NEW.includes(e.jurisdiction.id));
+  assert.ok(mine.length >= 20, `library has entries for the new countries (${mine.length})`);
+  const bad = mine.flatMap(e => e.flags.filter(f => ["warn", "danger"].includes(f.severity) && f.code !== "unresolved-fact").map(f => `${e.id}: ${f.code}`));
+  assert.deepEqual(bad, []);
+  const names = NEW.map(id => jur(id).name);
+  const uncited = lib.entries.flatMap(e => e.flags.filter(f => f.code === "uncited-statement" && names.some(n => f.message.includes(n))).map(() => e.id));
+  assert.deepEqual(uncited, []);
+});
+
+test("every jurisdiction's status has an explorer filter and a map colour", () => {
+  // The explorer filters and the globe/grid colours cover only these three; any other status leaves a country uncoloured and unfilterable.
+  const SHOWN = ["in-force", "phasing-in", "sectoral"];
+  const bad = atlas.J.filter(j => !SHOWN.includes(j.status)).map(j => `${j.id}: ${j.status}`);
+  assert.deepEqual(bad, []);
+});
+
+/* ── Final-review fixes (11 Dec 2026) ── */
+test("Chile isn't shown as reaching foreign companies before 15 Oct 2027", () => {
+  const cl = jur("CL");
+  assert.notEqual(cl.app.reach, "yes"); // the starter would say "Applies" today
+  assert.match(cl.app.reachText.text, /^Until 14 Oct 2027/);
+});
+
+test("fine amounts and PIA guidelines cite the instrument that sets them", () => {
+  const ph = jur("PH"), vn = jur("VN");
+  assert.equal(ph.topics.penalties.cite.src, "ph-npc-2201"); // administrative fines are in NPC Circular 2022-01, not RA 10173
+  assert.equal(ph.topics.dpia.cite.src, "ph-npc-2601");
+  assert.match(ph.topics.dpia.text, /Circular 2026-01/);
+  assert.doesNotMatch(vn.topics.penalties.text, /VND 40–60 million/); // Decree 330 amounts, not in the 2025 law
+  assert.match(vn.laws.find(l => l.src === "vn-decree330").note, /VND 40–60 million/);
+});
+
+test("no new law is marked not yet applicable with a start date that has passed", () => {
+  const bad = NEW.flatMap(id => jur(id).laws.filter(l => ["adopted", "proposed"].includes(l.status) && l.effective && l.effective <= "2026-12-11").map(l => `${id} ${l.short}: ${l.effective}`));
+  assert.deepEqual(bad, []);
+});
+
+test("headline fine figures keep their condition", () => {
+  const cl = jur("CL").headline, vn = jur("VN").headline;
+  if (/4% of/.test(cl)) assert.match(cl, /repeat/);
+  if (/5% of/.test(vn)) assert.match(vn, /transfer/);
+  assert.match(jur("VN").q.dsr, /10–30 days/); // rightsNote: up to 30 days for deletion via processors
+});

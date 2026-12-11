@@ -20,8 +20,8 @@ import vm from "node:vm";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const DRAFT = join(root, "knowledge-base", "draft");
 const OUT = join(root, "server", "data");
-const FILES = ["sources", "jurisdictions-a", "jurisdictions-b", "jurisdictions-c", "verification", "taxonomy"];
-const BUILT = "2026-12-10"; // date of the draft dataset (records drafted 4 Dec 2026; flagged items re-checked 10 Dec 2026)
+const FILES = ["sources", "jurisdictions-a", "jurisdictions-b", "jurisdictions-c", "jurisdictions-d", "verification", "taxonomy"];
+const BUILT = "2026-12-11"; // date of the draft dataset (records drafted 4 Dec 2026; flagged items re-checked 10 Dec 2026; ten countries added 11 Dec 2026)
 
 /* ── 1. Load the draft files exactly as the browser did ───────────────────── */
 const ctx = { window: {} };

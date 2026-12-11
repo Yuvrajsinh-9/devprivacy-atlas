@@ -13,7 +13,8 @@
 
   // ISO 3166-1 numeric → jurisdiction id
   const NUM = { "826": "UK", "356": "IN", "840": "US", "124": "CA", "076": "BR", "392": "JP", "410": "KR", "702": "SG",
-    "036": "AU", "784": "AE", "682": "SA", "566": "NG", "404": "KE", "710": "ZA", "156": "CN", "276": "DE" };
+    "036": "AU", "784": "AE", "682": "SA", "566": "NG", "404": "KE", "710": "ZA", "156": "CN", "276": "DE",
+    "756": "CH", "554": "NZ", "032": "AR", "360": "ID", "484": "MX", "152": "CL", "376": "IL", "792": "TR", "704": "VN", "608": "PH" };
   const EU_MEMBERS = ["040", "056", "100", "191", "196", "203", "208", "233", "246", "250", "300", "348", "372", "380",
     "428", "440", "442", "470", "528", "616", "620", "642", "703", "705", "724", "752"];
   const EEA = ["578", "352", "438"]; // Norway, Iceland, Liechtenstein — GDPR via the EEA Agreement
@@ -231,7 +232,7 @@
       focus(query) {
         if (!data) return false;
         const q = String(query).trim().toLowerCase();
-        const j = A.J.find(x => x.id.toLowerCase() === q || x.name.toLowerCase() === q);
+        const j = A.J.find(x => x.id.toLowerCase() === q || x.name.toLowerCase() === q || x.name.toLowerCase().replace(/\s*\(.*\)$/, "") === q);
         if (j) {
           const m = MARKERS.find(x => x.id === j.id);
           if (m) { select(null, { jid: m.id, via: null, name: m.name, coords: m.coords }); return true; }

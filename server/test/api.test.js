@@ -20,7 +20,7 @@ test("health reports the knowledge base", async () => {
   const { status, body } = await get("/health");
   assert.equal(status, 200);
   assert.equal(body.status, "ok");
-  assert.equal(body.jurisdictions, 22);
+  assert.equal(body.jurisdictions, 32);
   assert.ok(body.entries >= 100);
 });
 
@@ -108,7 +108,7 @@ test("a URL with broken encoding is a JSON 400, not a server error", async () =>
 
 test("dataset serves the full records the existing pages use", async () => {
   const { body } = await get("/dataset");
-  assert.equal(body.J.length, 22);
-  assert.equal(Object.keys(body.SOURCES).length, 89);
+  assert.equal(body.J.length, 32);
+  assert.equal(Object.keys(body.SOURCES).length, 193);
   assert.ok(body.TOPICS && body.VERIFY && body.GRID);
 });

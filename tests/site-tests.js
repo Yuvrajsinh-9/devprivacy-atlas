@@ -63,27 +63,27 @@ window.__siteTests = (async () => {
   ok("Explorer", "hero has two buttons; law files and compare stay as links", $$(".hero a.btn").length === 2 && $('.hero a[href="#/?list=laws"]') && $('.hero a[href="#/compare"]'), $$(".hero a.btn").length);
   ok("Explorer", "no seed-dataset notice on the front page", !$("#seedNote") && !/Seed dataset/.test($("main").textContent));
   const cardsN = () => visible("#cards .jcard").length;
-  ok("Explorer", "22 country cards", cardsN() === 22, cardsN());
+  ok("Explorer", "32 country cards", cardsN() === 32, cardsN());
   ok("Explorer", "country cards show IT facts, not the fine", $$("#cards .jcard").every(c => /Incident clock/.test(c.textContent) && !/Max fine/.test(c.textContent)));
   ok("Explorer", "every country card keeps its Draft label, without the review-due date", $$("#cards .jcard").every(c => /Draft · pending review/.test(c.textContent) && !/Review due/.test(c.textContent)));
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
-  ok("Explorer", "region filter Europe", cardsN() === 3 && $$("#cards .jcard").every(c => c.textContent.includes("Europe")), cardsN());
+  ok("Explorer", "region filter Europe", cardsN() === 5 && $$("#cards .jcard").every(c => c.textContent.includes("Europe")), cardsN());
   $('#fRegion [data-r="Europe"]').click(); await wait(100);
-  ok("Explorer", "clicking the active region again clears it", cardsN() === 22 && pressedOf("#fRegion")[0] === "All", pressedOf("#fRegion"));
+  ok("Explorer", "clicking the active region again clears it", cardsN() === 32 && pressedOf("#fRegion")[0] === "All", pressedOf("#fRegion"));
   $('#fRegion [data-r="All"]').click(); await wait(100);
   $('#fStatus [data-s="sectoral"]').click(); await wait(100);
   ok("Explorer", "status filter Sectoral", cardsN() === 1, cardsN());
   $('#fStatus [data-s="sectoral"]').click(); await wait(100);
-  ok("Explorer", "clicking the active status again clears it", cardsN() === 22 && pressedOf("#fStatus")[0] === "All", pressedOf("#fStatus"));
+  ok("Explorer", "clicking the active status again clears it", cardsN() === 32 && pressedOf("#fStatus")[0] === "All", pressedOf("#fStatus"));
   $('#fStatus [data-s="All"]').click();
   $('#fRegion [data-r="Middle East & Africa"]').click(); $('#fStatus [data-s="sectoral"]').click(); await wait(100);
   ok("Explorer", "no-match message for empty filter combo", $("#cards .empty") && /no jurisdictions/i.test($("#cards").textContent));
   ok("Explorer", "empty state offers a way to clear filters", !!$("#cards .empty [data-clear]"));
-  if ($("#cards .empty [data-clear]")) { $("#cards .empty [data-clear]").click(); await wait(150); ok("Explorer", "clear filters restores all cards", cardsN() === 22, cardsN()); }
+  if ($("#cards .empty [data-clear]")) { $("#cards .empty [data-clear]").click(); await wait(150); ok("Explorer", "clear filters restores all cards", cardsN() === 32, cardsN()); }
   $('#fRegion [data-r="All"]').click(); $('#fStatus [data-s="All"]').click(); await wait(100);
   // Globe
   ok("Explorer", "globe drew countries", $$("#globeHost path").length > 150, $$("#globeHost path").length);
-  ok("Explorer", "globe panel doesn't repeat the globe hint; its 22 country shortcuts stay", !/Drag to spin|EU and EEA members/.test($("#globePanel").textContent) && $$("#globePanel .gp-chip").length === 22, $("#globePanel").textContent);
+  ok("Explorer", "globe panel doesn't repeat the globe hint; its 32 country shortcuts stay", !/Drag to spin|EU and EEA members/.test($("#globePanel").textContent) && $$("#globePanel .gp-chip").length === 32, $("#globePanel").textContent);
   $('#globePanel [data-focus="JP"]').click(); await wait(900);
   ok("Explorer", "panel chip opens Japan", $("#globePanel h3").textContent.includes("Japan"));
   ok("Explorer", "panel has law file button", $$("#globePanel a.btn").some(b => b.textContent.includes("Law file")));
@@ -97,29 +97,40 @@ window.__siteTests = (async () => {
   ok("Explorer", "fly to Kenya", $("#globePanel h3").textContent.includes("Kenya"));
   $("#flyQ").value = "France"; $("#flyForm").requestSubmit(); await wait(1000);
   ok("Explorer", "fly to EU member maps to EU GDPR", $("#globePanel").textContent.includes("European Union"));
+  // The ten countries added 11 Dec 2026 open their own records from the globe (not "Not yet covered").
+  const flyBad = [];
+  for (const [map, id] of [["Switzerland", "CH"], ["New Zealand", "NZ"], ["Argentina", "AR"], ["Indonesia", "ID"], ["Mexico", "MX"], ["Chile", "CL"], ["Israel", "IL"], ["Turkey", "TR"], ["Vietnam", "VN"], ["Philippines", "PH"]]) {
+    $("#flyQ").value = map; $("#flyForm").requestSubmit(); await wait(1000);
+    const j = A.J.find(x => x.id === id);
+    if (!j || /Not yet covered/.test($("#globePanel .eyebrow").textContent) || !$("#globePanel h3").textContent.includes(j.name)) flyBad.push(map);
+  }
+  ok("Explorer", "fly to each new country opens its own record", flyBad.length === 0, flyBad.join(", "));
+  $("#flyQ").value = "Türkiye"; $("#flyForm").requestSubmit(); await wait(1000);
+  ok("Explorer", "fly to a country by its record name (Türkiye)", $("#globePanel h3").textContent.includes("Türkiye") && !/Not yet covered/.test($("#globePanel .eyebrow").textContent), $("#globePanel h3").textContent);
   for (const a of ["in", "out", "spin", "spin", "reset"]) { const b = $(`#globeHost [data-a="${a}"]`); if (b) b.click(); await wait(80); }
   ok("Explorer", "globe controls exist", $$("#globeHost .gbtn").length === 4);
   // Grid mode
   $('#mapMode [data-m="grid"]').click(); await wait(150);
-  ok("Explorer", "grid view shows 22 tiles", !$("#tilemap").hidden && $$("#tilemap .tile").length === 22 && $("#globeLayout").hidden);
+  ok("Explorer", "grid view shows 32 tiles", !$("#tilemap").hidden && $$("#tilemap .tile").length === 32 && $("#globeLayout").hidden);
+  ok("Explorer", "grid tiles each have their own cell", new Set($$("#tilemap .tile").map(t => t.style.gridRow + "/" + t.style.gridColumn)).size === 32, $$("#tilemap .tile").length);
   $('#fRegion [data-r="Americas"]').click(); await wait(100);
-  ok("Explorer", "grid dims tiles outside region", $$("#tilemap .tile.dim").length === 22 - $$("#cards .jcard").length, $$("#tilemap .tile.dim").length);
+  ok("Explorer", "grid dims tiles outside region", $$("#tilemap .tile.dim").length === 32 - $$("#cards .jcard").length, $$("#tilemap .tile.dim").length);
   $('#fRegion [data-r="All"]').click();
   $('#mapMode [data-m="globe"]').click(); await wait(1500);
   ok("Explorer", "back to globe view", !$("#globeLayout").hidden && $$("#globeHost path").length > 150);
   // Law files list
   $('#listMode [data-l="laws"]').click(); await wait(200);
-  ok("Explorer", "law files list shows 59", $$("#lawFiles .ld-file").length === 59 && $("#cards").hidden);
+  ok("Explorer", "law files list shows 100", $$("#lawFiles .ld-file").length === 100 && $("#cards").hidden);
   const lq = $("#lawQ"); lq.value = "gdpr"; lq.dispatchEvent(new Event("input")); await wait(100);
   ok("Explorer", "law search 'gdpr'", $$("#lawFiles .ld-file").length >= 4 && $$("#lawFiles .ld-file").every(f => /gdpr/i.test(f.textContent) || /European|Germany|United Kingdom/.test(f.closest(".ld-lib-group").textContent)), $$("#lawFiles .ld-file").length);
   lq.value = "zzzz"; lq.dispatchEvent(new Event("input")); await wait(100);
   ok("Explorer", "law search no-match message", /No law file matches/.test($("#lawFiles").textContent));
   lq.value = ""; lq.dispatchEvent(new Event("input"));
   $('#fRegion [data-r="Asia-Pacific"]').click(); await wait(100);
-  ok("Explorer", "region filter applies to law files", $$("#lawFiles .ld-lib-group").length === 6, $$("#lawFiles .ld-lib-group").length);
+  ok("Explorer", "region filter applies to law files", $$("#lawFiles .ld-lib-group").length === 10, $$("#lawFiles .ld-lib-group").length);
   $('#fRegion [data-r="All"]').click();
   $('#listMode [data-l="countries"]').click(); await wait(150);
-  ok("Explorer", "back to countries", cardsN() === 22 && !$("#fStatus").hidden && $("#lawQ").hidden);
+  ok("Explorer", "back to countries", cardsN() === 32 && !$("#fStatus").hidden && $("#lawQ").hidden);
   $("#cards .jcard").click(); await wait(400);
   ok("Explorer", "card opens its profile", location.hash.startsWith("#/j/"), location.hash);
 
@@ -308,9 +319,9 @@ window.__siteTests = (async () => {
   const ckBad = [];
   for (const sid of $$("#ckSits [data-s]").map(b => b.dataset.s)) {
     location.hash = `#/checklist?s=${sid}&j=${A.J.map(j => j.id).join(",")}&t=all&d=children,sensitive,abroad,employee`; await wait(150);
-    if (!$("#ckOut .ckl-card") || !$("#ckOut .ckl-topic") || $$("#ckOut .ckl-key tbody tr").length !== 22) ckBad.push(sid);
+    if (!$("#ckOut .ckl-card") || !$("#ckOut .ckl-topic") || $$("#ckOut .ckl-key tbody tr").length !== 32) ckBad.push(sid);
   }
-  ok("Checklist", "all 10 situations render for all 22 countries", ckBad.length === 0 && $$("#ckSits [data-s]").length === 10, ckBad.join());
+  ok("Checklist", "all 10 situations render for all 32 countries", ckBad.length === 0 && $$("#ckSits [data-s]").length === 10, ckBad.join());
   location.hash = "#/checklist?s=review&j=&t=all&d="; await wait(150);
   ok("Checklist", "annual review covers every topic", $$("#ckOut .ckl-topic").length === A.TOPICS.length, $$("#ckOut .ckl-topic").length);
   $("#ckReset").click(); await wait(80);
@@ -399,10 +410,10 @@ window.__siteTests = (async () => {
   ok("Law file", "old #/laws link opens law files list", location.hash === "#/?list=laws" && !$("#lawFiles").hidden);
   let bad = [];
   for (const j of A.J) for (const l of j.laws) { location.hash = A.lawHref(j, l); await wait(30); if (!$(".ld-hero")) bad.push(j.id + "/" + l.short); }
-  ok("Law file", "all 59 law files open", bad.length === 0, bad.join(", "));
+  ok("Law file", "all 100 law files open", bad.length === 0, bad.join(", "));
   bad = [];
   for (const j of A.J) { location.hash = "#/j/" + j.id; await wait(30); if (!$(".jhead")) bad.push(j.id); }
-  ok("Profile", "all 22 country pages open", bad.length === 0, bad.join(", "));
+  ok("Profile", "all 32 country pages open", bad.length === 0, bad.join(", "));
 
   /* ── Library (React pages on the Node API) ── */
   // These pages load from the API, so each step waits for its expected result (up to 15 s, enough
@@ -425,28 +436,28 @@ window.__siteTests = (async () => {
   const stats = () => $$(".lib-hero .stat .n").map(n => n.textContent);
   const settled = () => !$(".lib-results.is-stale") && !$(".lib-skel") && !$(".lib-page-skel");
   await go("#/library", 50);
-  await until(() => /^126 entries/.test(count()) && stats().slice(0, 3).join(",") === "126,22,89" && $(".lib-global"));
+  await until(() => /^209 entries/.test(count()) && stats().slice(0, 3).join(",") === "209,32,193" && $(".lib-global"));
   ok("Library", "page renders with its title", $("#app h1") && document.title === "Library · DevPrivacy Atlas", document.title);
   ok("Library", "nav link is active", $('nav.main a[data-nav="library"].active'));
-  ok("Library", "lists all 126 entries", /^126 entries/.test(count()), count());
+  ok("Library", "lists all 209 entries", /^209 entries/.test(count()), count());
   ok("Library", "four category sections", $$(".lib-section").length === 4, $$(".lib-section").length);
   ok("Library", "a card for every category", ["laws", "regulators", "data-privacy", "compliance"].every(c => $(`.lib-card.cat-${c}`)));
-  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "126,22,89", stats().join(","));
+  ok("Library", "stats show entries, jurisdictions, sources", stats().slice(0, 3).join(",") === "209,32,193", stats().join(","));
   ok("Library", "draft-content callout shown", /AI-assisted drafts/.test(text(".lib-global")));
   const libFold = $(".lib-global details.fold");
   ok("Library", "draft warning stays visible; source note and flag counts fold", /AI-assisted drafts/.test(text(".lib-global-lead")) && libFold && !libFold.open && /retrieval date/.test(libFold.textContent) && !$(".lib-global button.fchip"), text(".lib-global-lead"));
   ok("Library", "no duplicate category buttons in the hero", !$(".lib-hero-cats"));
   const visIn = el => el ? [...el.querySelectorAll(".lib-card")].filter(c => c.offsetParent !== null).length : -1;
   const lawsSec = () => $$(".lib-section").find(s => s.querySelector(".lib-card.cat-laws"));
-  ok("Library", "each section shows 6 cards, then Show all", await until(() => settled() && $$(".lib-section").length === 4 && $$(".lib-section").every(s => visIn(s) === Math.min(6, s.querySelectorAll(".lib-card").length)) && /Show all 58/.test(lawsSec().querySelector(".show-more").textContent)), $$(".lib-section").map(visIn).join(","));
+  ok("Library", "each section shows 6 cards, then Show all", await until(() => settled() && $$(".lib-section").length === 4 && $$(".lib-section").every(s => visIn(s) === Math.min(6, s.querySelectorAll(".lib-card").length)) && /Show all 99/.test(lawsSec().querySelector(".show-more").textContent)), $$(".lib-section").map(visIn).join(","));
   ok("Library", "category marker hidden inside its own section", getComputedStyle($(".lib-section .lib-card .lib-cat")).display === "none");
   const showLaws = lawsSec() && lawsSec().querySelector(".show-more"); if (showLaws) showLaws.click();
-  ok("Library", "Show all reveals the whole section", await until(() => visIn(lawsSec()) === 58 && !lawsSec().querySelector(".show-more")), visIn(lawsSec()));
+  ok("Library", "Show all reveals the whole section", await until(() => visIn(lawsSec()) === 99 && !lawsSec().querySelector(".show-more")), visIn(lawsSec()));
   const lawsTab = $$(".lib-tab").find(t => t.textContent.includes("Laws")); if (lawsTab) lawsTab.click();
-  ok("Library", "Laws tab shows only laws", await until(() => /^58 entries/.test(count()) && settled() && cards().length > 0 && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws")), count() + " " + location.hash);
-  ok("Library", "a new filter resets Show all (12 cards in one category)", await until(() => visIn($(".lib-section")) === 12 && /Show all 58/.test(text(".lib-section .show-more"))), visIn($(".lib-section")));
+  ok("Library", "Laws tab shows only laws", await until(() => /^99 entries/.test(count()) && settled() && cards().length > 0 && cards().every(c => c.classList.contains("cat-laws")) && location.hash.includes("cat=laws")), count() + " " + location.hash);
+  ok("Library", "a new filter resets Show all (12 cards in one category)", await until(() => visIn($(".lib-section")) === 12 && /Show all 99/.test(text(".lib-section .show-more"))), visIn($(".lib-section")));
   const navLib = $('nav.main a[data-nav="library"]'); if (navLib) navLib.click();
-  ok("Library", "nav link resets the filters", await until(() => /^126 entries/.test(count()) && settled() && location.hash === "#/library"), count() + " " + location.hash);
+  ok("Library", "nav link resets the filters", await until(() => /^209 entries/.test(count()) && settled() && location.hash === "#/library"), count() + " " + location.hash);
   await go("#/library?cat=laws&j=IN", 50);
   ok("Library", "jurisdiction filter (India laws)", await until(() => titles() === "DPDP Act,DPDP Rules,SPDI Rules"), titles());
   ok("Library", "jurisdiction spotlight links to profile", await until(() => $(".lib-spot a").getAttribute("href") === "#/j/IN"));
@@ -454,16 +465,16 @@ window.__siteTests = (async () => {
   const jSel = $("#lib-j"); if (jSel) { jSel.value = "DE"; jSel.dispatchEvent(new Event("change", { bubbles: true })); }
   ok("Library", "EU GDPR listed for Germany", await until(() => settled() && titles().split(",").includes("EU GDPR") && location.hash.includes("j=DE")), titles() + " " + location.hash);
   const resetBtn = $(".lib-reset"); if (resetBtn) resetBtn.click();
-  ok("Library", "clear filters", await until(() => /^126 entries/.test(count()) && settled() && location.hash === "#/library"), location.hash);
+  ok("Library", "clear filters", await until(() => /^209 entries/.test(count()) && settled() && location.hash === "#/library"), location.hash);
   const libQ = $("#lib-q");
   if (libQ) setVal(libQ, "information commissioner");
-  ok("Library", "search finds the regulator", await until(() => location.hash.includes("q=information") && settled() && cards()[0].classList.contains("cat-regulators")), titles().slice(0, 100));
+  ok("Library", "search finds the regulator", await until(() => location.hash.includes("q=information") && settled() && /Information Commissioner/.test((cards().find(c => c.classList.contains("cat-regulators")) || {}).textContent || "")), titles().slice(0, 100));
   if (libQ) setVal(libQ, "zzzzqq");
   ok("Library", "no-match message", await until(() => /Nothing matches/.test(text("#app"))));
   await go("#/library?cat=compliance&j=UK", 50);
   const breach = () => $('.lib-card[data-entry="ref-breach"]');
   ok("Library", "topic card narrows to the UK rule", await until(() => /United Kingdom/.test(breach().querySelector(".lib-peek").textContent)));
-  ok("Library", "topic card shows coverage", await until(() => breach().querySelectorAll(".lib-cover-flags span").length === 22));
+  ok("Library", "topic card shows coverage", await until(() => breach().querySelectorAll(".lib-cover-flags span").length === 32));
   await go("#/library?flagged=1", 50);
   ok("Library", "'needs checking' shows only flagged entries", await until(() => location.hash.includes("flagged") && settled() && cards().length > 0 && cards().every(c => c.querySelector(".lib-flag"))), cards().length);
   await go("#/library/entry/law-in-dpdp-act", 50);
@@ -481,10 +492,10 @@ window.__siteTests = (async () => {
   ok("Library entry", "regulator page renders", await until(() => $(".lib-entry-head") && /Incident clock/.test(text(".lib-side")) && $$(".lib-lawlink").length > 0), text("#app h1"));
   await go("#/library/entry/ref-breach", 50);
   const rows = () => $$(".lib-table tbody tr").length;
-  ok("Library entry", "topic page compares 22 jurisdictions", await until(() => rows() === 22), rows());
+  ok("Library entry", "topic page compares 32 jurisdictions", await until(() => rows() === 32), rows());
   const europe = $$(".lib-region .fchip").find(b => b.textContent.startsWith("Europe"));
   if (europe) europe.click();
-  ok("Library entry", "region filter narrows the table", await until(() => rows() > 0 && rows() < 22), rows());
+  ok("Library entry", "region filter narrows the table", await until(() => rows() > 0 && rows() < 32), rows());
   ok("Library entry", "practice guidance labelled as not law", /not a legal requirement/.test(text(".lib-guidance")));
   await go("#/library/entry/law-uk-uk-gdpr", 50);
   ok("Library entry", "UK GDPR explains its 2016 text and 2021 start, with no open date question", await until(() => /Withdrawal\) Act 2018/.test(text(".lib-summary-card")) && /Enacted 2016/.test(text(".lib-entry-head"))) && !/Date needs a decision/.test(text("#app")));
@@ -502,7 +513,7 @@ window.__siteTests = (async () => {
   const libRow = $$("#qres a").slice(-1)[0];
   ok("Library", "header search offers a library search", libRow && libRow.getAttribute("href") === "#/library?q=gdpr", libRow && libRow.getAttribute("href"));
   q.value = ""; q.dispatchEvent(new Event("input"));
-  ok("Library", "footer version line", text("#ver") === "22 jurisdictions · 89 sources · dataset built 10 Dec 2026", text("#ver"));
+  ok("Library", "footer version line", text("#ver") === "32 jurisdictions · 193 sources · dataset built 11 Dec 2026", text("#ver"));
 
   /* ── API ── */
   // A network error counts as a failed check (status 0) instead of stopping the whole run.
